@@ -12,6 +12,8 @@
 import { supabase } from "@/integrations/supabase/client";
 import { isPwaStandalone } from "@/lib/pwa-utils";
 import { claimGuestData } from "@/lib/account-merge.functions";
+import { isNativeApp } from "@/lib/native";
+import { authRedirectUrl, openInSystemBrowser } from "@/lib/native-auth";
 
 const CHANNEL_NAME = "manantial-oauth";
 const STANDALONE_FLAG_KEY = "manantial.oauthStandaloneLaunch";
@@ -135,9 +137,25 @@ export async function claimGuestDataIfPending(): Promise<boolean> {
 
 export async function signInWithGoogle(): Promise<{ error: string | null }> {
   const baseOptions = {
-    redirectTo: `${window.location.origin}/auth/callback`,
+    redirectTo: authRedirectUrl("/auth/callback"),
     queryParams: { prompt: "select_account" },
   };
+
+  // App nativa (Capacitor): Google no deja hacer OAuth dentro del WebView. Se
+  // abre en el navegador del sistema y Supabase vuelve por el esquema propio
+  // (app.manantial.biblia://auth/callback), que NativeAppBridge lleva a
+  // /auth/callback. Ver src/lib/native-auth.ts.
+  if (isNativeApp()) {
+    const { data, error } = await startGoogleOAuth({ ...baseOptions, skipBrowserRedirect: true });
+    if (error) return { error: error.message };
+    if (!data?.url) return { error: "No se pudo iniciar el flujo de Google." };
+    try {
+      await openInSystemBrowser(data.url);
+    } catch {
+      return { error: "No se pudo abrir Google." };
+    }
+    return { error: null };
+  }
 
   if (!isPwaStandalone()) {
     const { error } = await startGoogleOAuth(baseOptions);

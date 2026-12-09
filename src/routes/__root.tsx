@@ -17,6 +17,7 @@ import { ThemeProvider, DefaultVersionSync, GlassModeSync } from "@/components/T
 import { readSsrPrefs } from "@/lib/prefs-cookie";
 import { MusicPlayerProvider } from "@/components/music-player-context";
 import { isNativeApp, isNativeIOS } from "@/lib/native";
+import { AUTH_LINK_EVENT, closeSystemBrowser, deepLinkToPath, isAuthPath } from "@/lib/native-auth";
 import { useIsDark } from "@/hooks/useIsDark";
 import { supabase } from "@/integrations/supabase/client";
 import { registerPwa } from "@/lib/pwa-register";
@@ -368,6 +369,9 @@ function RootComponent() {
   );
 }
 
+// El enlace con el que se lanzó la app (getLaunchUrl) se atiende una vez.
+let launchUrlHandled = false;
+
 function NativeAppBridge() {
   const router = useRouter();
   const isDark = useIsDark();
@@ -387,19 +391,38 @@ function NativeAppBridge() {
   useEffect(() => {
     if (!isNativeApp()) return;
     let cleanup: (() => void) | undefined;
+    let disposed = false;
+    // Enlaces que abren la app: esquema propio (app.manantial.biblia://…, la
+    // vuelta de Google y de los correos de acceso) o https de la web. Se llevan
+    // a su ruta con búsqueda incluida (el ?code= lo canjea esa página). Ver
+    // src/lib/native-auth.ts.
+    const openLink = (url: string) => {
+      const path = deepLinkToPath(url);
+      if (!path) return;
+      if (isAuthPath(path)) void closeSystemBrowser();
+      router.history.push(path);
+      window.dispatchEvent(new CustomEvent(AUTH_LINK_EVENT, { detail: { path } }));
+    };
     void import("@capacitor/app").then(async ({ App }) => {
-      const handle = await App.addListener("appUrlOpen", ({ url }) => {
-        try {
-          const parsed = new URL(url);
-          const target = `${parsed.pathname}${parsed.search}${parsed.hash}` || "/";
-          void router.navigate({ to: target as never });
-        } catch {
-          /* ignore invalid URL */
-        }
-      });
+      const handle = await App.addListener("appUrlOpen", ({ url }) => openLink(url));
+      if (disposed) {
+        void handle.remove();
+        return;
+      }
       cleanup = () => void handle.remove();
+      // App cerrada y abierta POR el enlace: ese aviso llegó antes de que
+      // hubiera oyente. Se atiende una sola vez por proceso (el código es de
+      // un solo uso).
+      if (!launchUrlHandled) {
+        launchUrlHandled = true;
+        const launch = await App.getLaunchUrl().catch(() => undefined);
+        if (launch?.url) openLink(launch.url);
+      }
     });
-    return () => cleanup?.();
+    return () => {
+      disposed = true;
+      cleanup?.();
+    };
   }, [router]);
 
   return null;

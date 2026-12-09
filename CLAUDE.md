@@ -48,6 +48,23 @@ referencia a Lovable que encuentres es un resto histórico y puede limpiarse.
   error de sintaxis (se perdió así el lector una vez). Apaga el dev server
   antes de editar rutas grandes, o haz commit antes de probar.
 
+## App iOS (Capacitor)
+
+- `npm run build:ios` (SPA en `dist-ios/`) y `npx cap sync ios`; proyecto en
+  `ios/App`. Las funciones del servidor y `/api` van a Vercel
+  (`src/lib/native.ts`).
+- **Acceso en la app** (`src/lib/native-auth.ts`, dic. 2026): Google NO se
+  abre en el WebView (lo bloquea): `signInWithGoogle` pide la URL con
+  `skipBrowserRedirect` y la abre con `@capacitor/browser`. Supabase vuelve al
+  esquema propio `app.manantial.biblia://auth/callback` (`CFBundleURLTypes`
+  en `Info.plist`); `NativeAppBridge` (`__root`) cierra el navegador y lleva
+  el enlace a `/auth/callback` o `/reset-password`, que canjean el `?code=`
+  como en la web (el code verifier PKCE está en el WebView). Todo
+  `redirectTo`/`emailRedirectTo` va con `authRedirectUrl(…)`, nunca
+  `window.location.origin` (en la app es `capacitor://localhost`). Requiere
+  `app.manantial.biblia://**` en Supabase → Authentication → URL
+  Configuration → Redirect URLs.
+
 ## PWA / Service worker
 
 - El SW se **escribe a mano** en `src/sw.js` (fuente) y `scripts/generate-sw.mjs`
