@@ -1,0 +1,3630 @@
+@import "tailwindcss" source(none);
+@import "tw-animate-css";
+@source "../src";
+
+/* ── Bundled custom fonts ─────────────────────────────────────────────────── */
+@font-face {
+  font-family: "Stanberry";
+  src: url("/fonts/Stanberry.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Maritime Tropical Neue";
+  src: url("/fonts/MaritimeTropicalNeue.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* Fuentes CRÍTICAS alojadas en la app (licencia SIL OFL): las que se ven en la
+   primera pantalla por defecto — interfaz (Public Sans), títulos (Fraunces),
+   versículo del día (Lora) y lector (Manrope). Antes venían de Google Fonts en
+   una hoja que bloqueaba el primer pintado (otro dominio, con mala conexión se
+   notaba); ahora salen de la app y el service worker las precachea (offline).
+   Solo el subconjunto latino (cubre el español). El resto de familias
+   opcionales se cargan de Google sin bloquear (ver LAZY_FONTS en __root.tsx). */
+@font-face {
+  font-family: "Fraunces";
+  src: url("/fonts/fraunces-italic-latin.woff2") format("woff2");
+  font-weight: 300 700;
+  font-style: italic;
+  font-display: swap;
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
+    U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Fraunces";
+  src: url("/fonts/fraunces-normal-latin.woff2") format("woff2");
+  font-weight: 300 700;
+  font-style: normal;
+  font-display: swap;
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
+    U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Lora";
+  src: url("/fonts/lora-italic-latin.woff2") format("woff2");
+  font-weight: 400 700;
+  font-style: italic;
+  font-display: swap;
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
+    U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Lora";
+  src: url("/fonts/lora-normal-latin.woff2") format("woff2");
+  font-weight: 400 700;
+  font-style: normal;
+  font-display: swap;
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
+    U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Manrope";
+  src: url("/fonts/manrope-normal-latin.woff2") format("woff2");
+  font-weight: 300 700;
+  font-style: normal;
+  font-display: swap;
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
+    U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Public Sans";
+  src: url("/fonts/public-sans-normal-latin.woff2") format("woff2");
+  font-weight: 300 700;
+  font-style: normal;
+  font-display: swap;
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
+    U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@custom-variant dark (&:is(.dark *));
+
+/*
+ * Design system definition.
+ *
+ * The @theme inline block maps CSS custom properties to Tailwind utility
+ * classes (e.g. --color-primary -> bg-primary, text-primary).
+ *
+ * The :root and .dark blocks define the actual color values using oklch.
+ * All colors MUST use oklch format.
+ *
+ * To add a new semantic color:
+ * 1. Add the variable to :root (light value) and .dark (dark value)
+ * 2. Register it in @theme inline as --color-<name>: var(--<name>)
+ */
+
+/* ── Escala tipográfica y de espaciado (nov. 2026) ──────────────────────────
+   Antes había 29 tamaños de texto fijos distintos (con medios píxeles) y 16
+   espaciados de letra. Usa SIEMPRE estos nombres en vez de text-[Npx] /
+   tracking-[0.Nem]. Sin line-height propio: heredan el de su contenedor, igual
+   que los valores sueltos que sustituyen. Tamaños de título (18 px o más)
+   siguen a mano por ahora. */
+@theme {
+  --text-micro: 9px;
+  --text-2xs: 10px;
+  --text-caption: 11px;
+  --text-label: 12px;
+  --text-footnote: 13px;
+  --text-body-sm: 14px;
+  --text-callout: 15px;
+  --text-body: 16px;
+  --text-headline: 17px;
+
+  /* Rótulos en mayúsculas: etiqueta (chips, insignias), cejilla (títulos de
+     sección y de hoja) y cejilla ancha (encabezados de página). */
+  --tracking-label: 0.12em;
+  --tracking-eyebrow: 0.18em;
+  --tracking-eyebrow-wide: 0.24em;
+}
+
+@theme inline {
+  --font-serif: "Lora", ui-serif, Georgia, serif;
+  --font-sans: "Public Sans", ui-sans-serif, system-ui, sans-serif;
+
+  --color-river-50: var(--river-50);
+  --color-river-100: var(--river-100);
+  --color-river-200: var(--river-200);
+  --color-river-400: var(--river-400);
+  --color-river-600: var(--river-600);
+  --color-river-900: var(--river-900);
+
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  --radius-2xl: calc(var(--radius) + 8px);
+  --radius-3xl: calc(var(--radius) + 12px);
+  --radius-4xl: calc(var(--radius) + 16px);
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  /* Colores con significado (nov. 2026): racha, aviso/pendiente, dorado
+     (devocional, logros, estrellas) y completado. Antes eran orange-*,
+     amber-* y emerald-* sueltos con su dark: al lado. */
+  --color-streak: var(--streak);
+  --color-warning: var(--warning);
+  --color-gold: var(--gold);
+  --color-success: var(--success);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-ring-offset-background: var(--background);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+}
+
+:root {
+  /* Le dice al navegador que el esquema activo es claro: así el "lienzo" que
+     pinta el WebView ANTES de componer la página (overscroll y, sobre todo, el
+     repintado al volver de segundo plano) usa el fondo claro y no el negro por
+     defecto. .dark lo cambia a dark. Sin esto había un flash negro al reactivar
+     la PWA. */
+  color-scheme: light;
+  --radius: 0.625rem;
+  --background: var(--theme-bg, oklch(0.985 0.003 240));
+  --foreground: var(--theme-fg, oklch(0.22 0.02 250));
+  --card: var(--theme-card, oklch(1 0 0));
+  --card-foreground: oklch(0.129 0.042 264.695);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.129 0.042 264.695);
+  --primary: var(--theme-primary, oklch(0.58 0.12 235));
+  --primary-foreground: oklch(0.985 0.005 240);
+  --secondary: var(--theme-secondary, oklch(0.96 0.015 240));
+  --secondary-foreground: oklch(0.3 0.04 250);
+  --muted: var(--theme-muted, oklch(0.965 0.01 240));
+  --muted-foreground: var(--theme-muted-fg, oklch(0.55 0.02 250));
+  --accent: var(--theme-accent, oklch(0.94 0.04 230));
+  --accent-foreground: oklch(0.3 0.08 240);
+  --destructive: oklch(0.577 0.245 27.325);
+  --destructive-foreground: oklch(0.984 0.003 247.858);
+  --streak: #f97316; /* orange-500 */
+  --warning: #d97706; /* amber-600: texto legible sobre claro */
+  --gold: #f59e0b; /* amber-500 */
+  --success: #10b981; /* emerald-500 */
+  /* Letra roja: palabras de Jesús en el lector (versiones de API con "wj"). */
+  --jesus-words: oklch(0.52 0.17 27);
+  --border: var(--theme-border, oklch(0.92 0.01 240));
+  --input: oklch(0.92 0.01 240);
+  --ring: oklch(0.7 0.08 235);
+
+  /* River palette */
+  --river-50: #f0f9ff;
+  --river-100: #e0f2fe;
+  --river-200: #bae6fd;
+  --river-400: #38bdf8;
+  --river-600: #0284c7;
+  --river-900: #0c4a6e;
+  --chart-1: oklch(0.646 0.222 41.116);
+  --chart-2: oklch(0.6 0.118 184.704);
+  --chart-3: oklch(0.398 0.07 227.392);
+  --chart-4: oklch(0.828 0.189 84.429);
+  --chart-5: oklch(0.769 0.188 70.08);
+  --sidebar: oklch(0.984 0.003 247.858);
+  --sidebar-foreground: oklch(0.129 0.042 264.695);
+  --sidebar-primary: oklch(0.208 0.042 265.755);
+  --sidebar-primary-foreground: oklch(0.984 0.003 247.858);
+  --sidebar-accent: oklch(0.968 0.007 247.896);
+  --sidebar-accent-foreground: oklch(0.208 0.042 265.755);
+  --sidebar-border: oklch(0.929 0.013 255.508);
+  --sidebar-ring: oklch(0.704 0.04 256.788);
+}
+
+.dark {
+  --streak: #fb923c; /* orange-400 */
+  --warning: #fbbf24; /* amber-400 */
+  --gold: #fbbf24; /* amber-400 */
+  --success: #34d399; /* emerald-400 */
+  color-scheme: dark;
+  --background: var(--theme-bg-dark, oklch(0.16 0.018 250));
+  --foreground: var(--theme-fg-dark, oklch(0.96 0.005 240));
+  --card: var(--theme-card-dark, oklch(0.21 0.02 250));
+  --card-foreground: oklch(0.984 0.003 247.858);
+  --popover: oklch(0.208 0.042 265.755);
+  --popover-foreground: oklch(0.984 0.003 247.858);
+  --primary: var(--theme-primary-dark, oklch(0.78 0.13 235));
+  --primary-foreground: oklch(0.15 0.02 250);
+  --secondary: var(--theme-secondary-dark, oklch(0.26 0.025 250));
+  --secondary-foreground: oklch(0.984 0.003 247.858);
+  --muted: var(--theme-muted-dark, oklch(0.24 0.02 250));
+  --muted-foreground: var(--theme-muted-fg-dark, oklch(0.68 0.025 250));
+  --accent: var(--theme-accent-dark, oklch(0.28 0.04 240));
+  --accent-foreground: oklch(0.984 0.003 247.858);
+  --destructive: oklch(0.704 0.191 22.216);
+  --destructive-foreground: oklch(0.984 0.003 247.858);
+  --jesus-words: oklch(0.72 0.14 25);
+  --border: var(--theme-border-dark, oklch(1 0 0 / 10%));
+  --input: oklch(1 0 0 / 15%);
+  --ring: oklch(0.551 0.027 264.364);
+  --chart-1: oklch(0.488 0.243 264.376);
+  --chart-2: oklch(0.696 0.17 162.48);
+  --chart-3: oklch(0.769 0.188 70.08);
+  --chart-4: oklch(0.627 0.265 303.9);
+  --chart-5: oklch(0.645 0.246 16.439);
+  --sidebar: oklch(0.208 0.042 265.755);
+  --sidebar-foreground: oklch(0.984 0.003 247.858);
+  --sidebar-primary: oklch(0.488 0.243 264.376);
+  --sidebar-primary-foreground: oklch(0.984 0.003 247.858);
+  --sidebar-accent: oklch(0.279 0.041 260.031);
+  --sidebar-accent-foreground: oklch(0.984 0.003 247.858);
+  --sidebar-border: oklch(1 0 0 / 10%);
+  --sidebar-ring: oklch(0.551 0.027 264.364);
+}
+
+@layer base {
+  * {
+    border-color: var(--color-border);
+  }
+
+  /* El fondo va también en <html>, no solo en <body>: el elemento raíz es el
+     que pinta el WebView al reactivar la PWA desde segundo plano. Si queda
+     transparente, ese repintado muestra el negro por defecto del navegador
+     (el flash). Con el fondo del tema aquí, el lienzo raíz ya es del color
+     correcto en todo momento. */
+  html {
+    background-color: var(--chrome-base, var(--color-background));
+    /* Sensación de app nativa: el navegador no reajusta el tamaño de fuente por
+       su cuenta (font boosting) y el doble-toque no hace zoom. El pinch-zoom lo
+       desactiva el viewport (user-scalable=no en __root.tsx); touch-action
+       "manipulation" solo elimina el doble-toque para hacer zoom y su retardo
+       de 300 ms, sin afectar el scroll ni los gestos de los sheets. */
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+    touch-action: manipulation;
+  }
+
+  body {
+    background-color: var(--color-background);
+    color: var(--color-foreground);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+  }
+}
+
+@layer utilities {
+  .font-serif {
+    font-family: var(--font-serif);
+  }
+  .font-sans {
+    font-family: var(--font-sans);
+  }
+  .font-display {
+    font-family: "Fraunces", "Playfair Display", serif;
+  }
+  .font-hebrew {
+    font-family: "Cardo", "Gentium Book Plus", serif;
+  }
+  .font-greek {
+    font-family: "Cardo", "Gentium Book Plus", serif;
+  }
+  .text-balance {
+    text-wrap: balance;
+  }
+  .text-pretty {
+    text-wrap: pretty;
+  }
+}
+
+/* ============ THEME PRESETS ============ */
+/* River (default) — already defined above as base */
+
+[data-theme="deep-blue"] {
+  --theme-bg: oklch(0.985 0.005 240);
+  --theme-fg: oklch(0.22 0.04 260);
+  --theme-primary: oklch(0.55 0.18 260);
+  --theme-secondary: oklch(0.95 0.02 260);
+  --theme-accent: oklch(0.92 0.05 260);
+  --theme-muted: oklch(0.96 0.012 260);
+  --theme-border: oklch(0.91 0.015 260);
+}
+[data-theme="deep-blue"].dark,
+.dark[data-theme="deep-blue"] {
+  --theme-bg-dark: oklch(0.14 0.025 260);
+  --theme-card-dark: oklch(0.19 0.03 260);
+  --theme-primary-dark: oklch(0.78 0.16 260);
+  --theme-secondary-dark: oklch(0.25 0.03 260);
+  --theme-accent-dark: oklch(0.3 0.05 260);
+  --theme-muted-dark: oklch(0.22 0.025 260);
+}
+
+[data-theme="olive"] {
+  --theme-bg: oklch(0.98 0.012 105);
+  --theme-fg: oklch(0.28 0.04 110);
+  --theme-primary: oklch(0.55 0.13 130);
+  --theme-secondary: oklch(0.94 0.025 110);
+  --theme-accent: oklch(0.91 0.04 120);
+  --theme-muted: oklch(0.95 0.018 110);
+  --theme-border: oklch(0.9 0.02 110);
+}
+[data-theme="olive"].dark,
+.dark[data-theme="olive"] {
+  --theme-bg-dark: oklch(0.17 0.018 115);
+  --theme-card-dark: oklch(0.22 0.025 115);
+  --theme-primary-dark: oklch(0.78 0.12 130);
+  --theme-secondary-dark: oklch(0.26 0.025 115);
+  --theme-accent-dark: oklch(0.3 0.04 120);
+  --theme-muted-dark: oklch(0.24 0.02 115);
+}
+
+[data-theme="warm-beige"] {
+  --theme-bg: oklch(0.97 0.018 75);
+  --theme-fg: oklch(0.3 0.03 50);
+  --theme-primary: oklch(0.52 0.08 50);
+  --theme-secondary: oklch(0.93 0.03 70);
+  --theme-accent: oklch(0.9 0.045 65);
+  --theme-muted: oklch(0.94 0.022 70);
+  --theme-border: oklch(0.88 0.025 70);
+}
+[data-theme="warm-beige"].dark,
+.dark[data-theme="warm-beige"] {
+  --theme-bg-dark: oklch(0.18 0.018 60);
+  --theme-card-dark: oklch(0.23 0.025 60);
+  --theme-primary-dark: oklch(0.78 0.08 65);
+  --theme-secondary-dark: oklch(0.27 0.025 60);
+  --theme-accent-dark: oklch(0.31 0.04 65);
+  --theme-muted-dark: oklch(0.25 0.022 60);
+}
+
+/* ── Bosque de cedros ─ hue 150, verde oscuro ─────────────────────────────── */
+[data-theme="bosque-cedros"] {
+  --theme-bg: oklch(0.98 0.012 150);
+  --theme-fg: oklch(0.22 0.05 150);
+  --theme-primary: oklch(0.44 0.12 150);
+  --theme-secondary: oklch(0.94 0.022 150);
+  --theme-accent: oklch(0.91 0.042 150);
+  --theme-muted: oklch(0.95 0.016 150);
+  --theme-border: oklch(0.9 0.02 150);
+}
+[data-theme="bosque-cedros"].dark,
+.dark[data-theme="bosque-cedros"] {
+  --theme-bg-dark: oklch(0.14 0.025 150);
+  --theme-card-dark: oklch(0.19 0.032 150);
+  --theme-primary-dark: oklch(0.72 0.11 150);
+  --theme-secondary-dark: oklch(0.24 0.03 150);
+  --theme-accent-dark: oklch(0.28 0.045 150);
+  --theme-muted-dark: oklch(0.22 0.025 150);
+}
+
+/* ── Gracia carmesí ─ hue 15, rojo escarlata ─────────────────────────────── */
+[data-theme="gracia-carmesi"] {
+  --theme-bg: oklch(0.985 0.006 14);
+  --theme-fg: oklch(0.22 0.055 18);
+  --theme-primary: oklch(0.52 0.2 18);
+  --theme-secondary: oklch(0.95 0.015 14);
+  --theme-accent: oklch(0.92 0.04 14);
+  --theme-muted: oklch(0.96 0.01 14);
+  --theme-border: oklch(0.9 0.016 14);
+}
+[data-theme="gracia-carmesi"].dark,
+.dark[data-theme="gracia-carmesi"] {
+  --theme-bg-dark: oklch(0.14 0.03 18);
+  --theme-card-dark: oklch(0.19 0.04 18);
+  --theme-primary-dark: oklch(0.72 0.18 18);
+  --theme-secondary-dark: oklch(0.25 0.038 17);
+  --theme-accent-dark: oklch(0.29 0.055 16);
+  --theme-muted-dark: oklch(0.22 0.032 17);
+}
+
+/* ── Rosa de Sarón ─ hue 350, rosa elegante ──────────────────────────────── */
+[data-theme="rosa-saron"] {
+  --theme-bg: oklch(0.985 0.008 350);
+  --theme-fg: oklch(0.23 0.052 350);
+  --theme-primary: oklch(0.56 0.17 350);
+  --theme-secondary: oklch(0.95 0.02 350);
+  --theme-accent: oklch(0.92 0.05 350);
+  --theme-muted: oklch(0.96 0.014 350);
+  --theme-border: oklch(0.9 0.018 350);
+}
+[data-theme="rosa-saron"].dark,
+.dark[data-theme="rosa-saron"] {
+  --theme-bg-dark: oklch(0.15 0.026 348);
+  --theme-card-dark: oklch(0.2 0.036 350);
+  --theme-primary-dark: oklch(0.76 0.15 350);
+  --theme-secondary-dark: oklch(0.26 0.032 350);
+  --theme-accent-dark: oklch(0.3 0.05 350);
+  --theme-muted-dark: oklch(0.23 0.027 349);
+}
+
+/* ── Piedra pizarra ─ hue 240, gris azulado ──────────────────────────────── */
+[data-theme="piedra-pizarra"] {
+  --theme-bg: oklch(0.985 0.006 238);
+  --theme-fg: oklch(0.22 0.034 240);
+  --theme-primary: oklch(0.47 0.08 238);
+  --theme-secondary: oklch(0.95 0.014 238);
+  --theme-accent: oklch(0.92 0.033 238);
+  --theme-muted: oklch(0.96 0.01 238);
+  --theme-border: oklch(0.9 0.014 238);
+}
+[data-theme="piedra-pizarra"].dark,
+.dark[data-theme="piedra-pizarra"] {
+  --theme-bg-dark: oklch(0.15 0.022 238);
+  --theme-card-dark: oklch(0.2 0.028 238);
+  --theme-primary-dark: oklch(0.72 0.07 238);
+  --theme-secondary-dark: oklch(0.26 0.026 238);
+  --theme-accent-dark: oklch(0.3 0.04 238);
+  --theme-muted-dark: oklch(0.23 0.022 238);
+}
+
+[data-theme="clean-white"] {
+  --theme-bg: oklch(1 0 0);
+  --theme-fg: oklch(0.18 0 0);
+  --theme-primary: oklch(0.35 0.04 250);
+  --theme-secondary: oklch(0.97 0 0);
+  --theme-accent: oklch(0.94 0 0);
+  --theme-muted: oklch(0.97 0 0);
+  --theme-border: oklch(0.93 0 0);
+}
+[data-theme="clean-white"].dark,
+.dark[data-theme="clean-white"] {
+  --theme-bg-dark: oklch(0.15 0 0);
+  --theme-card-dark: oklch(0.2 0 0);
+  --theme-primary-dark: oklch(0.92 0 0);
+  --theme-secondary-dark: oklch(0.25 0 0);
+  --theme-accent-dark: oklch(0.3 0 0);
+  --theme-muted-dark: oklch(0.23 0 0);
+}
+
+[data-theme="spiritual-purple"] {
+  --theme-bg: oklch(0.985 0.008 300);
+  --theme-fg: oklch(0.23 0.05 300);
+  --theme-primary: oklch(0.55 0.18 300);
+  --theme-secondary: oklch(0.95 0.02 300);
+  --theme-accent: oklch(0.92 0.05 300);
+  --theme-muted: oklch(0.96 0.014 300);
+  --theme-border: oklch(0.9 0.018 300);
+}
+[data-theme="spiritual-purple"].dark,
+.dark[data-theme="spiritual-purple"] {
+  --theme-bg-dark: oklch(0.15 0.025 300);
+  --theme-card-dark: oklch(0.2 0.035 300);
+  --theme-primary-dark: oklch(0.78 0.15 300);
+  --theme-secondary-dark: oklch(0.26 0.03 300);
+  --theme-accent-dark: oklch(0.3 0.05 300);
+  --theme-muted-dark: oklch(0.23 0.025 300);
+}
+
+/* ── Aurora ─ tema premium vidrioso (hue índigo-violeta) ─────────────────────
+   Además de los colores, este tema va SIEMPRE en modo vidrio (data-glass, ver
+   «Modo VIDRIO» abajo), con los matices de una aurora boreal en el fondo. */
+[data-theme="aurora"] {
+  --theme-bg: oklch(0.965 0.02 285);
+  --theme-fg: oklch(0.24 0.05 285);
+  --theme-primary: oklch(0.54 0.19 285);
+  --theme-secondary: oklch(0.94 0.03 285);
+  --theme-accent: oklch(0.91 0.06 290);
+  --theme-muted: oklch(0.955 0.02 285);
+  --theme-border: oklch(0.9 0.02 285);
+}
+[data-theme="aurora"].dark,
+.dark[data-theme="aurora"] {
+  --theme-bg-dark: oklch(0.14 0.035 282);
+  --theme-card-dark: oklch(0.2 0.045 285);
+  --theme-primary-dark: oklch(0.8 0.15 285);
+  --theme-secondary-dark: oklch(0.27 0.045 285);
+  --theme-accent-dark: oklch(0.33 0.06 290);
+  --theme-muted-dark: oklch(0.22 0.035 285);
+}
+/* ── Personalizado (EN PRUEBAS, solo admin) ───────────────────────────────────
+   Todo sale de UN tono (--cu-h) y una intensidad (--cu-k) que el tema fija en
+   <html> (applyCustomPalette, themes.ts; el script previo al pintado los pone
+   antes del primer cuadro). Mismas luminosidades que Manantial: así cualquier
+   tono de la lista se lee igual de bien que los temas de fábrica. */
+:root {
+  --cu-h: 200;
+  --cu-k: 1;
+}
+[data-theme="custom"] {
+  --theme-bg: oklch(0.985 calc(0.006 * var(--cu-k)) var(--cu-h));
+  --theme-fg: oklch(0.23 calc(0.045 * var(--cu-k)) var(--cu-h));
+  --theme-primary: oklch(0.55 calc(0.17 * var(--cu-k)) var(--cu-h));
+  --theme-secondary: oklch(0.95 calc(0.02 * var(--cu-k)) var(--cu-h));
+  --theme-accent: oklch(0.92 calc(0.05 * var(--cu-k)) var(--cu-h));
+  --theme-muted: oklch(0.96 calc(0.013 * var(--cu-k)) var(--cu-h));
+  --theme-border: oklch(0.91 calc(0.016 * var(--cu-k)) var(--cu-h));
+}
+[data-theme="custom"].dark,
+.dark[data-theme="custom"] {
+  --theme-bg-dark: oklch(0.145 calc(0.025 * var(--cu-k)) var(--cu-h));
+  --theme-card-dark: oklch(0.195 calc(0.032 * var(--cu-k)) var(--cu-h));
+  --theme-primary-dark: oklch(0.78 calc(0.15 * var(--cu-k)) var(--cu-h));
+  --theme-secondary-dark: oklch(0.255 calc(0.03 * var(--cu-k)) var(--cu-h));
+  --theme-accent-dark: oklch(0.3 calc(0.05 * var(--cu-k)) var(--cu-h));
+  --theme-muted-dark: oklch(0.225 calc(0.025 * var(--cu-k)) var(--cu-h));
+}
+/* ── Modo VIDRIO (cualquier tema) ────────────────────────────────────────────
+   Se activa con `data-glass` en <html>: siempre en "aurora" y en cualquier tema
+   cuyo fondo de la tarjeta del versículo sea "Vidrio" (admin → Apariencia). Lo
+   ponen el script previo al pintado de __root (sin parpadeo) y GlassModeSync.
+   Trae, igual que la aurora: un FONDO AMBIENTAL suave detrás de la app (nunca
+   en el lector), la tarjeta del versículo en cristal y las tarjetas con tinte de
+   vidrio. Cada tema lo tiñe con su matiz (--g-h) y su intensidad (--g-c). */
+:root {
+  --g-h: 225;
+  --g-c: 1.2;
+}
+[data-theme="deep-blue"] {
+  --g-h: 258;
+  --g-c: 1.2;
+}
+[data-theme="olive"] {
+  --g-h: 120;
+  --g-c: 1.2;
+}
+[data-theme="warm-beige"] {
+  --g-h: 65;
+  --g-c: 1.2;
+}
+[data-theme="bosque-cedros"] {
+  --g-h: 150;
+  --g-c: 1.2;
+}
+[data-theme="gracia-carmesi"] {
+  --g-h: 15;
+  --g-c: 1.1;
+}
+[data-theme="rosa-saron"] {
+  --g-h: 350;
+  --g-c: 1.1;
+}
+[data-theme="piedra-pizarra"] {
+  --g-h: 240;
+  --g-c: 1;
+}
+[data-theme="spiritual-purple"] {
+  --g-h: 300;
+  --g-c: 1.2;
+}
+[data-theme="aurora"] {
+  --g-h: 285;
+  --g-c: 1.4;
+}
+[data-theme="custom"] {
+  --g-h: var(--cu-h);
+  --g-c: calc(1.2 * var(--cu-k));
+}
+/* Fondo ambiental: degradados GRANDES y suaves (poco croma), del matiz del tema
+   hacia sus vecinos + un toque de piedra cálida abajo a la derecha, sobre una base
+   que ya es degradado (nunca color liso). Va en una variable para reutilizarlo
+   (el ::before de la app y la vista previa del admin, .glass-ambient). Se
+   declara en cada [data-theme] para que un envoltorio con otro tema (vista
+   previa del admin) lo recalcule con SU matiz. */
+:root,
+[data-theme] {
+  /* Matices vecinos del ambiente y del brillo de la tarjeta. */
+  --g-h2: calc(var(--g-h) + 35);
+  --g-h3: calc(var(--g-h) - 40);
+  --ambient:
+    radial-gradient(
+      95% 70% at 12% -4%,
+      oklch(0.86 calc(0.045 * var(--g-c)) calc(var(--g-h) + 5) / 0.75),
+      transparent 70%
+    ),
+    radial-gradient(
+      80% 60% at 100% 34%,
+      oklch(0.88 calc(0.035 * var(--g-c)) var(--g-h2) / 0.55),
+      transparent 70%
+    ),
+    radial-gradient(
+      100% 70% at 0% 100%,
+      oklch(0.88 calc(0.04 * var(--g-c)) var(--g-h3) / 0.65),
+      transparent 72%
+    ),
+    radial-gradient(85% 60% at 100% 104%, oklch(0.92 0.025 75 / 0.5), transparent 72%),
+    linear-gradient(
+      160deg,
+      oklch(0.97 calc(0.012 * var(--g-c)) var(--g-h)) 0%,
+      oklch(0.965 calc(0.012 * var(--g-c)) calc(var(--g-h) - 15)) 55%,
+      oklch(0.965 calc(0.014 * var(--g-c)) calc(var(--g-h) - 35)) 100%
+    );
+}
+.dark,
+.dark [data-theme] {
+  --ambient:
+    radial-gradient(
+      95% 70% at 12% -4%,
+      oklch(0.4 calc(0.07 * var(--g-c)) calc(var(--g-h) + 5) / 0.6),
+      transparent 70%
+    ),
+    radial-gradient(
+      80% 60% at 100% 34%,
+      oklch(0.38 calc(0.05 * var(--g-c)) var(--g-h2) / 0.45),
+      transparent 70%
+    ),
+    radial-gradient(
+      100% 70% at 0% 100%,
+      oklch(0.42 calc(0.06 * var(--g-c)) var(--g-h3) / 0.5),
+      transparent 72%
+    ),
+    radial-gradient(85% 60% at 100% 104%, oklch(0.36 0.03 75 / 0.35), transparent 72%),
+    linear-gradient(
+      160deg,
+      oklch(0.16 calc(0.025 * var(--g-c)) var(--g-h)) 0%,
+      oklch(0.14 calc(0.022 * var(--g-c)) calc(var(--g-h) - 12)) 55%,
+      oklch(0.145 calc(0.025 * var(--g-c)) calc(var(--g-h) - 30)) 100%
+    );
+}
+/* Aurora usa la misma receta pastel que los demás temas (antes llevaba una
+   aurora propia mucho más saturada), pero con sus matices de aurora boreal:
+   índigo arriba, magenta a la derecha y cian abajo, en vez de vecinos de un
+   solo matiz. */
+[data-theme="aurora"] {
+  --g-h2: 342;
+  --g-h3: 190;
+}
+.glass-ambient {
+  background: var(--ambient);
+}
+
+/* Fondo ambiental del vidrio: UNA capa fija (.glass-ambient-layer, en
+   __root) que vive toda la sesión, a z-index -1 sobre el fondo base de <html>
+   y DEBAJO de todo el contenido. Para que se vea, body y .theme-fade son
+   transparentes. Antes era el ::before de .theme-fade (el AppShell de CADA
+   página): al navegar se creaba de nuevo y había que rasterizar otra vez sus 5
+   degradados a pantalla y media (medido nov. 2026, entrar al devocional: 150–
+   190 ms de rasterizado con vidrio frente a ~35 sin él; con la capa única,
+   ~40). Era el «lag» de las transiciones en los temas con vidrio.
+   NO se crea un contexto de apilamiento en .theme-fade (antes `position:
+   relative; z-index: 0`): eso encerraba la barra de pestañas en el nivel 0 y el
+   reproductor de música, al minimizarse, pasaba POR ENCIMA de ella. */
+[data-glass] body,
+[data-glass] .theme-fade {
+  background-color: transparent;
+}
+.glass-ambient-layer {
+  display: none;
+}
+[data-glass] .glass-ambient-layer {
+  display: block;
+  position: fixed;
+  /* Overscan amplio: cubre el hueco que deja la barra del navegador al
+     aparecer/ocultarse, así no quedan zonas planas arriba ni abajo. */
+  top: -22%;
+  bottom: -22%;
+  left: 0;
+  right: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: var(--ambient);
+}
+/* En el LECTOR se oculta el fondo ambiental: la lectura queda sobre el fondo
+   sólido del tema (--background), sin colores que saturen el texto.
+   data-reader lo pone el AppShell del lector al pintarse (no al empezar a
+   navegar), así el ambiente no desaparece antes de cambiar de página. */
+:root[data-reader] .glass-ambient-layer {
+  display: none;
+}
+/* …y la página del lector lleva su propio fondo opaco: si no, se veía el de
+   <html>, que se oscurece con una hoja abierta («Barra de estado», abajo) y el
+   texto quedaba el doble de oscuro que la cabecera (franja clara arriba). */
+[data-glass] .theme-fade.is-reader {
+  background-color: var(--background);
+}
+
+/* ── Barra de estado (isla dinámica) ─────────────────────────────────────────
+   iOS (PWA a pantalla completa) tiñe la franja de la hora con el fondo de
+   <html> (y Android / Safari antiguo con <meta theme-color>, que copia
+   syncThemeColorMeta de --chrome-base). Antes era siempre --background:
+     · en vidrio la franja salía más clara que el fondo ambiental («chocaba»);
+     · con una hoja abierta el velo oscurecía la página pero NO la franja (es
+       translúcido, iOS no lo usa), que quedaba blanca encima del velo.
+   Ahora: en vidrio (fuera del lector) el ambiente arranca arriba con un color
+   liso --glass-top y <html> usa ese mismo color. Con un velo la franja sigue
+   igual (abajo). <html> NO se oscurece nunca: Safari (navegador) tiñe con él
+   la barra de ABAJO, que quedaba gris bajo la hoja blanca. El fondo de <html> no se ve
+   (lo tapan body o el ambiente): solo cuenta para la franja. data-reader lo
+   pone AppShell en el lector (ahí la página es --background). */
+:root,
+[data-theme] {
+  --glass-top: oklch(0.94 calc(0.024 * var(--g-c)) calc(var(--g-h) + 5));
+}
+.dark,
+.dark [data-theme] {
+  --glass-top: oklch(0.2 calc(0.034 * var(--g-c)) calc(var(--g-h) + 5));
+}
+:root[data-glass]:not([data-reader]) {
+  --chrome-base: var(--glass-top);
+}
+/* El ambiente arranca con --glass-top liso en la parte VISIBLE de arriba (el
+   la capa tiene 22 % de margen arriba sobre un alto de 144 %: lo visible
+   empieza en el 15,3 %) y se funde con el degradado en ~10 % del alto. */
+[data-glass] .glass-ambient-layer {
+  background: linear-gradient(180deg, var(--glass-top) 15.3%, transparent 22.5%), var(--ambient);
+}
+/* Con una hoja abierta la franja de la hora se oscurece por la theme-color
+   (themes.ts, dimStatusBarForSheet), no por un elemento: una tira fija que
+   aparecía y desaparecía con cada hoja confundía el muestreo de iOS 26 (franja
+   oscura que se quedaba con la página ya clara, fundido del color contrario).
+   No volver a poner nada fijo arriba que cambie con las hojas. */
+
+/* ── Tarjeta del versículo en VIDRIO — adaptada al modo ─────────────────────
+   SIN backdrop-filter, como el resto del vidrio de la app: la tarjeta se mueve
+   al desplazar sobre un fondo FIJO, así que el desenfoque se recalculaba en cada
+   cuadro, y detrás solo hay degradados suaves (desenfocados se ven igual).
+   Medido (Inicio en aurora, desplazando, Chromium, oct. 2026): ~5 ms menos de
+   composición por cuadro (−37 %). El «cristal» lo dan el tinte translúcido, un
+   brillo con los matices del ambiente (lo que antes aportaba saturate()), el
+   filo de luz, el brillo especular y el grano.
+   Modo CLARO: cristal claro y luminoso, texto oscuro.
+   Rediseño (nov. 2026): en oscuro se veía «tiesa» — manchas de color
+   saturadas sobre un cuerpo casi transparente (se leía como un recuadro
+   turbio, con escalones en los degradados oscuros) y un filo blanco uniforme
+   que la hacía parecer recortada. Ahora, como el cristal de iOS/visionOS:
+     · cuerpo más denso y uniforme (una «lámina», no un hueco),
+     · UNA luz suave arriba-izquierda y un reflejo tenue abajo-derecha,
+     · filo de luz DEGRADADO (::before): brillante donde entra la luz, casi
+       invisible a media altura y con el matiz del tema en la esquina opuesta,
+     · halo de color bajo la tarjeta (.verse-card) y grano contra los escalones.
+   El brillo especular va en las capas de arriba del propio fondo. */
+.verse-glass {
+  position: absolute;
+  inset: 0;
+  /* Radio del padre (la tarjeta): sin esto, el brillo del borde superior
+     (box-shadow inset) se dibujaba RECTO y la esquina redondeada lo recortaba. */
+  border-radius: inherit;
+  --rim: linear-gradient(
+    150deg,
+    color-mix(in oklab, #fff 100%, transparent) 0%,
+    color-mix(in oklab, #fff 55%, transparent) 30%,
+    color-mix(in oklab, #fff 30%, transparent) 60%,
+    oklch(0.55 calc(0.06 * var(--g-c)) var(--g-h2) / 0.3) 100%
+  );
+  background:
+    /* Brillo especular diagonal + luz arriba-izquierda. */
+    linear-gradient(
+      125deg,
+      color-mix(in oklab, #fff 30%, transparent) 0%,
+      transparent 26%,
+      transparent 74%,
+      color-mix(in oklab, #fff 10%, transparent) 100%
+    ),
+    radial-gradient(
+      90% 80% at 10% -14%,
+      color-mix(in oklab, #fff 34%, transparent),
+      transparent 52%
+    ),
+    /* Brillo de color propio (los matices del ambiente). */
+    radial-gradient(
+        120% 95% at 0% 100%,
+        oklch(0.93 calc(0.05 * var(--g-c)) var(--g-h3) / 0.45),
+        transparent 65%
+      ),
+    radial-gradient(
+      110% 95% at 100% 0%,
+      oklch(0.93 calc(0.045 * var(--g-c)) var(--g-h2) / 0.5),
+      transparent 65%
+    ),
+    /* Cuerpo del cristal. Nov. 2026: al 34→14 % era mucho más transparente
+       que las demás tarjetas (74→62 %) y quedaba como un hueco entre piezas
+       claras. Ahora es de la misma familia, un poco menos densa: lo propio
+       son los brillos de color, el filo degradado y el halo. */
+    linear-gradient(
+        155deg,
+        color-mix(in oklab, #fff 64%, transparent),
+        color-mix(in oklab, #fff 48%, transparent)
+      );
+  box-shadow:
+    0 1.5px 0 color-mix(in oklab, #fff 90%, transparent) inset,
+    0 -18px 34px -22px oklch(0.4 calc(0.03 * var(--g-c)) var(--g-h) / 0.4) inset;
+}
+/* Modo OSCURO: lámina de cristal ahumado (deja intuir el ambiente), texto blanco. */
+.dark .verse-glass {
+  /* Nov. 2026: la esquina de arriba a la izquierda salía blanca (filo al
+     42 % + brillo especular + luz radial sumados). Ahora la luz es suave y el
+     cuerpo tan denso como el de las demás tarjetas en oscuro. */
+  --rim: linear-gradient(
+    150deg,
+    rgb(255 255 255 / 0.22) 0%,
+    rgb(255 255 255 / 0.1) 28%,
+    rgb(255 255 255 / 0.05) 55%,
+    oklch(0.78 calc(0.1 * var(--g-c)) var(--g-h2) / 0.32) 100%
+  );
+  background:
+    linear-gradient(
+      125deg,
+      rgb(255 255 255 / 0.045) 0%,
+      transparent 30%,
+      transparent 80%,
+      rgb(255 255 255 / 0.03) 100%
+    ),
+    radial-gradient(85% 70% at 8% -10%, rgb(255 255 255 / 0.045), transparent 60%),
+    radial-gradient(
+      110% 90% at 0% 0%,
+      oklch(0.5 calc(0.075 * var(--g-c)) var(--g-h) / 0.32),
+      transparent 70%
+    ),
+    radial-gradient(
+      90% 80% at 100% 110%,
+      oklch(0.45 calc(0.07 * var(--g-c)) var(--g-h2) / 0.26),
+      transparent 70%
+    ),
+    linear-gradient(
+      165deg,
+      oklch(0.28 calc(0.035 * var(--g-c)) var(--g-h) / 0.72),
+      oklch(0.18 calc(0.03 * var(--g-c)) var(--g-h) / 0.8)
+    );
+  box-shadow:
+    0 1px 0 rgb(255 255 255 / 0.2) inset,
+    0 24px 48px -30px oklch(0.6 calc(0.08 * var(--g-c)) var(--g-h) / 0.18) inset,
+    0 -26px 40px -28px rgb(0 0 0 / 0.7) inset;
+}
+/* Filo de luz degradado (anillo de 1 px recortado con máscara). */
+.verse-glass::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1px;
+  pointer-events: none;
+  background: var(--rim);
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask:
+    linear-gradient(#000 0 0) content-box exclude,
+    linear-gradient(#000 0 0);
+}
+/* Grano fino sobre el cristal (esmerilado real, no plástico; en oscuro además
+   disimula los escalones de los degradados). Va sobre el vidrio pero DEBAJO
+   del contenido (que es z-10 en el JSX). */
+.verse-glass::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='150' height='150'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix type='saturate' values='0'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>");
+  background-size: 150px 150px;
+  opacity: 0.06;
+  mix-blend-mode: overlay;
+}
+.dark .verse-glass::after {
+  opacity: 0.1;
+  mix-blend-mode: overlay;
+}
+
+/* Sombra de la tarjeta del versículo (héroe). Base para todos los temas; en
+   vidrio se eleva más (sombra grande, suave y teñida) para dar PROFUNDIDAD y
+   que "flote" sobre el fondo ambiental. */
+.verse-card {
+  box-shadow: 0 8px 40px rgba(0, 0, 0, 0.18);
+}
+[data-glass] .verse-card {
+  box-shadow:
+    0 2px 6px -2px oklch(0.3 calc(0.03 * var(--g-c)) var(--g-h) / 0.25),
+    0 26px 50px -24px oklch(0.28 calc(0.04 * var(--g-c)) var(--g-h) / 0.5);
+}
+/* En oscuro una sombra negra sobre fondo oscuro no se ve: la tarjeta parecía
+   pegada. Sombra de contacto + halo del matiz del tema (luz que atraviesa el
+   cristal) para que flote. */
+.dark[data-glass] .verse-card {
+  box-shadow:
+    0 2px 8px -2px rgb(0 0 0 / 0.5),
+    0 30px 60px -26px rgb(0 0 0 / 0.8),
+    0 18px 70px -24px oklch(0.55 calc(0.12 * var(--g-c)) var(--g-h) / 0.38);
+}
+/* ── Tarjetas/widgets del Inicio en VIDRIO (TODOS los temas) ─────────────────
+   Cristal translúcido (cuerpo --card) + filo de luz + sombra de elevación,
+   para un look premium conservando el fondo de cada tema. Scoped a
+   .home-surface/.glass-surface (display:contents). La tarjeta del versículo
+   (.verse-card) NO se toca: conserva su fondo por tema (o el vidrio).
+   SIN backdrop-filter a propósito: detrás de estas tarjetas solo hay el fondo
+   liso del tema o el degradado suave de la aurora, así que el blur no se veía
+   y costaba muchísimo. Medido (scroll en Chromium, sept. 2026): Perfil pasaba
+   de 21 capas con blur y ~12 ms de composición por cuadro a 1 capa y ~1 ms;
+   Inicio en aurora de ~12 ms (8 % de cuadros tarde) a ~2,5 ms. El desenfoque
+   real queda para piezas SUELTAS que flotan sobre contenido que se mueve
+   (barra inferior, cabecera del lector, hojas): no lo reintroduzcas aquí. */
+:is(.home-surface, .glass-surface) .bg-card {
+  background: color-mix(in oklab, var(--card) 68%, transparent);
+  box-shadow:
+    0 1px 0 color-mix(in oklab, var(--foreground) 12%, transparent) inset,
+    var(--glass-edge, 0 0 0 1px color-mix(in oklab, var(--foreground) 7%, transparent)),
+    0 12px 28px -18px rgb(0 0 0 / 0.22);
+}
+.dark :is(.home-surface, .glass-surface) .bg-card {
+  background: color-mix(in oklab, var(--card) 60%, transparent);
+  box-shadow:
+    0 1px 0 color-mix(in oklab, var(--foreground) 10%, transparent) inset,
+    var(--glass-edge, 0 0 0 1px color-mix(in oklab, var(--foreground) 9%, transparent)),
+    0 14px 32px -20px rgb(0 0 0 / 0.55);
+}
+/* ── Vidrio en las tarjetas (modo vidrio: aurora o tema con «Vidrio») ──────
+   Tinte de cristal (blanco translúcido + filo de luz) sobre el ambiente. Sin
+   backdrop-filter (ver arriba): sobre un degradado suave no se notaba. */
+/* Cuerpo DENSO (nov. 2026): al 48→30 % cada tarjeta tomaba el color del
+   ambiente que tenía detrás (la racha salía lila, Logros blanca, el tema
+   azulado) y el Inicio parecía hecho de piezas distintas. Al 74→62 % todas se
+   ven del mismo cristal y el ambiente solo asoma, como en el devocional, que
+   se veía «más visible» por quedar sobre una zona clara. Mismo coste: sin
+   blur. */
+[data-glass] :is(.home-surface, .glass-surface) .bg-card {
+  background: linear-gradient(
+    155deg,
+    color-mix(in oklab, #fff 74%, transparent),
+    color-mix(in oklab, #fff 62%, transparent)
+  );
+  box-shadow:
+    0 1.5px 0 color-mix(in oklab, #fff 75%, transparent) inset,
+    var(--glass-edge, 0 0 0 1px color-mix(in oklab, #fff 45%, transparent) inset),
+    0 12px 30px -20px oklch(0.35 calc(0.03 * var(--g-c)) var(--g-h) / 0.4);
+}
+.dark[data-glass] :is(.home-surface, .glass-surface) .bg-card {
+  background: linear-gradient(
+    155deg,
+    color-mix(in oklab, oklch(0.28 calc(0.03 * var(--g-c)) var(--g-h)) 70%, transparent),
+    color-mix(in oklab, oklch(0.18 calc(0.025 * var(--g-c)) var(--g-h)) 78%, transparent)
+  );
+  box-shadow:
+    0 1.5px 0 color-mix(in oklab, #fff 16%, transparent) inset,
+    var(--glass-edge, 0 0 0 1px color-mix(in oklab, #fff 9%, transparent) inset),
+    0 14px 34px -22px #000;
+}
+
+/* Fuera del Inicio (.glass-surface: Perfil, Biblia) el mismo vidrio se aplica a
+   botones y filas (también Guardados y Logros). Una tarjeta con estado (p. ej. libro completado) conserva el
+   COLOR de su ring de Tailwind como filo, en vez del filo neutro del vidrio. */
+/* Capítulo ya leído en las parrillas de capítulos (/biblia/$book, selector del
+   lector y de lectura paralela). Tinte SUAVE pero OPACO (mezcla con --card: el
+   antiguo bg-primary/15 translúcido se perdía sobre la aurora) + filo fino +
+   una marca ✓ en la esquina: el "leído" no depende solo del color, así que se
+   distingue en todos los temas sin tener que cargar el tinte. */
+.chapter-read {
+  position: relative;
+  background: color-mix(in oklab, var(--primary) 11%, var(--card));
+  color: var(--primary);
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--primary) 28%, transparent);
+}
+.dark .chapter-read {
+  background: color-mix(in oklab, var(--primary) 16%, var(--card));
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--primary) 34%, transparent);
+}
+.chapter-read:hover {
+  background: color-mix(in oklab, var(--primary) 18%, var(--card));
+}
+.dark .chapter-read:hover {
+  background: color-mix(in oklab, var(--primary) 24%, var(--card));
+}
+/* Marca ✓: círculo del color del tema (::before) + el trazo recortado con
+   máscara (::after) en --primary-foreground, legible en claro y oscuro. */
+.chapter-read::before,
+.chapter-read::after {
+  content: "";
+  position: absolute;
+  top: -3px;
+  right: -3px;
+  width: 13px;
+  height: 13px;
+  border-radius: 9999px;
+  pointer-events: none;
+}
+.chapter-read::before {
+  background: var(--primary);
+  box-shadow: 0 0 0 2px var(--card);
+}
+.chapter-read::after {
+  background: var(--primary-foreground);
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E")
+    center / 8px no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E")
+    center / 8px no-repeat;
+}
+
+.glass-surface .glass-ring {
+  /* ring + shadow de Tailwind (p. ej. el brillo por nivel de los logros). */
+  --glass-edge: var(--tw-ring-shadow), var(--tw-shadow);
+}
+/* Listas largas (los 66 libros): ficha más calmada y casi opaca. */
+:is(.home-surface, .glass-surface) .bg-card.glass-flat {
+  /* Sin blur, un cuerpo al 60–68 % dejaba ver lo de detrás tal cual (en el
+     selector de libros del lector se leían los versículos a través de las
+     fichas) y el filo de luz superior + sombra en 66 fichas seguidas se veía
+     «abombado». Ficha casi opaca con un filo fino: más calma y menos pintura. */
+  background: color-mix(in oklab, var(--card) 90%, transparent);
+  box-shadow:
+    var(--glass-edge, 0 0 0 1px color-mix(in oklab, var(--foreground) 8%, transparent)),
+    0 1px 2px rgb(0 0 0 / 0.04);
+}
+.dark :is(.home-surface, .glass-surface) .bg-card.glass-flat {
+  background: color-mix(in oklab, var(--card) 86%, transparent);
+  box-shadow:
+    var(--glass-edge, 0 0 0 1px color-mix(in oklab, var(--foreground) 9%, transparent)),
+    0 1px 2px rgb(0 0 0 / 0.2);
+}
+[data-glass] :is(.home-surface, .glass-surface) .bg-card.glass-flat {
+  background: color-mix(in oklab, #fff 55%, transparent);
+  box-shadow:
+    var(--glass-edge, 0 0 0 1px color-mix(in oklab, #fff 50%, transparent) inset),
+    0 1px 2px rgb(0 0 0 / 0.04);
+}
+.dark[data-glass] :is(.home-surface, .glass-surface) .bg-card.glass-flat {
+  background: color-mix(in oklab, oklch(0.2 calc(0.025 * var(--g-c)) var(--g-h)) 72%, transparent);
+  box-shadow:
+    var(--glass-edge, 0 0 0 1px color-mix(in oklab, #fff 9%, transparent) inset),
+    0 1px 2px rgb(0 0 0 / 0.25);
+}
+/* Entrada en páginas de vidrio: SOLO desplazamiento, sin opacidad. En Safari un
+   ancestro con opacity < 1 es «backdrop root»: el backdrop-filter de dentro deja
+   de ver la aurora/fondo y la tarjeta se pinta plana hasta que la animación
+   acaba, y entonces «salta» al vidrio (se veía como que los botones cargaban
+   dos veces). transform no corta el muestreo, así que el vidrio es correcto
+   desde el primer fotograma. */
+@keyframes float-up-glass {
+  from {
+    transform: translateY(10px);
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  :is(.home-surface, .glass-surface) :is(.animate-float-up, .stagger > *) {
+    animation-name: float-up-glass;
+  }
+}
+/* Barras fijas con .aurora-sticky (Biblia: buscador + pestañas; Buscar): en vidrio el fondo casi opaco
+   cortaba el ambiente en una franja oscura (sin máscara: una máscara anula el
+   backdrop-filter y se leía el contenido). */
+[data-glass] .aurora-sticky {
+  background: transparent;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  transition: background-color 200ms ease;
+}
+/* Solo cuando está PEGADA arriba (el contenido pasa por debajo): vidrio con
+   tinte. En reposo es transparente — cualquier tinte o saturate() sobre la
+   aurora se veía como una franja plana más oscura (en la PWA sobre todo). */
+[data-glass] .aurora-sticky.is-stuck {
+  background: color-mix(in oklab, var(--background) 45%, transparent);
+  -webkit-backdrop-filter: blur(24px);
+  backdrop-filter: blur(24px);
+}
+
+/* Riel lateral de escritorio (md+) en vidrio: vidrio ligero en vez de un
+   panel casi opaco que cortaba el ambiente en una columna plana. */
+[data-glass] .aurora-rail {
+  background: color-mix(in oklab, var(--background) 35%, transparent);
+}
+
+/* Pulsación en botones de vidrio: se hunde un poco (el hover:bg-* de Tailwind
+   no aplica sobre el material, así que el feedback va aquí). */
+.glass-surface :is(button, a).bg-card:active {
+  filter: brightness(0.94);
+}
+.dark .glass-surface :is(button, a).bg-card:active {
+  filter: brightness(1.15);
+}
+/* Iconos en «ficha» (cuadradito tintado de las filas): gota de vidrio con filo
+   de luz arriba y sombra interna abajo, para que no se vean planos. */
+.glass-icon {
+  box-shadow:
+    0 1px 0 color-mix(in oklab, #fff 55%, transparent) inset,
+    0 -1px 0 color-mix(in oklab, var(--foreground) 6%, transparent) inset,
+    0 0 0 1px color-mix(in oklab, currentColor 12%, transparent) inset,
+    0 3px 8px -4px color-mix(in oklab, var(--primary) 45%, transparent);
+  background-image: linear-gradient(
+    160deg,
+    color-mix(in oklab, #fff 22%, transparent),
+    transparent 60%
+  );
+}
+.dark .glass-icon {
+  box-shadow:
+    0 1px 0 color-mix(in oklab, #fff 16%, transparent) inset,
+    0 -1px 0 rgb(0 0 0 / 0.25) inset,
+    0 0 0 1px color-mix(in oklab, currentColor 14%, transparent) inset,
+    0 3px 10px -4px color-mix(in oklab, var(--primary) 40%, transparent);
+  background-image: linear-gradient(
+    160deg,
+    color-mix(in oklab, #fff 10%, transparent),
+    transparent 60%
+  );
+}
+
+/* Transición suave de colores al cambiar tema/modo, SOLO mientras <html>
+   lleva .theme-anim (la pone ThemeProvider ~450 ms al cambiarlo desde la app).
+   Antes la transición estaba siempre activa: si el modo cambiaba con la PWA en
+   segundo plano (iOS en "automático" pasando a claro/oscuro), WebKit congelaba
+   la transición y el FONDO se quedaba con el color del modo anterior mientras
+   el resto ya había cambiado (texto oscuro sobre fondo oscuro). */
+/* <html> NO se funde (nov. 2026): no se ve (lo tapa body) y solo sirve para
+   que iOS tiña la franja de la hora. Con el fundido, iOS tomaba un color a
+   medio camino y tardaba en volver a mirarlo: la franja se quedaba un momento
+   con el tema anterior, como un bloque. Cambiando al instante, iOS empieza su
+   propio cambio de color a la vez que la página. La cabecera del lector sí se
+   funde con la página (antes saltaba de golpe y se veía un bloque 400 ms). */
+html.theme-anim body,
+html.theme-anim .theme-fade {
+  transition:
+    background-color 400ms ease,
+    color 400ms ease,
+    border-color 400ms ease;
+}
+/* !important: la cabecera lleva su transición de transform en línea
+   (ReaderHeader); se conserva y se le suma el fondo solo durante el cambio. */
+html.theme-anim .reader-head {
+  transition:
+    transform 600ms cubic-bezier(0.4, 0, 0.2, 1),
+    background-color 400ms ease !important;
+}
+
+@keyframes flow {
+  0% {
+    border-radius: 60% 40% 30% 70% / 60% 30% 70% 40%;
+    transform: scale(1);
+  }
+  50% {
+    border-radius: 30% 60% 70% 30% / 50% 60% 30% 60%;
+    transform: scale(1.04);
+  }
+  100% {
+    border-radius: 60% 40% 30% 70% / 60% 30% 70% 40%;
+    transform: scale(1);
+  }
+}
+@keyframes float-up {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes shimmer {
+  0%,
+  100% {
+    opacity: 0.35;
+  }
+  50% {
+    opacity: 0.7;
+  }
+}
+@keyframes slide-in-right {
+  from {
+    opacity: 0;
+    transform: translateX(32px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+@keyframes wiggle {
+  0%,
+  100% {
+    transform: rotate(-2.5deg);
+  }
+  50% {
+    transform: rotate(2.5deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .animate-\[wiggle_0\.4s_ease-in-out_infinite\] {
+    animation: none;
+  }
+  .animate-float-up {
+    animation: none;
+  }
+}
+.animate-river {
+  animation: flow 9s ease-in-out infinite;
+}
+.animate-float-up {
+  animation: float-up 0.7s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+/* Hoja inferior estilo iOS: sube desde abajo. Sin fill (both/forwards) para que
+   al terminar la posición vuelva a la natural y el arrastre pueda transformar el
+   sheet sin que la animación lo "fije" en translateY(0). */
+@keyframes sheet-up {
+  from {
+    transform: translateY(100%);
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+.animate-sheet-up {
+  animation: sheet-up 0.32s cubic-bezier(0.16, 1, 0.3, 1);
+}
+@media (prefers-reduced-motion: reduce) {
+  .animate-sheet-up {
+    animation: none;
+  }
+}
+.animate-shimmer {
+  animation: shimmer 4s ease-in-out infinite;
+}
+/* Texto del capítulo en apertura fría del lector: fundido suave en vez de
+   aparecer de golpe (solo opacidad — seguro con prefers-reduced-motion). */
+.animate-chapter-in {
+  animation: fade-in 0.35s ease both;
+}
+/* Esqueleto de carga que espera antes de mostrarse: si el capítulo llega en
+   menos de ~0.2s nunca se ve, y desaparece el parpadeo blanco al abrir. */
+.animate-skeleton-in {
+  animation: fade-in 0.3s ease 0.2s both;
+}
+/* Cambio de pestaña dentro de un sheet: el contenido nuevo entra con un
+   fundido corto para que el intercambio no se sienta como un salto seco. */
+.animate-tab-in {
+  animation: fade-in 0.18s ease both;
+}
+/* fill-mode "backwards" (no "both"): el estado final es idéntico al natural,
+   así que al terminar la animación NO queda un `transform` aplicado. Esta
+   clase envuelve los editores de notas y devocionales, y un transform
+   persistente en un ancestro fijo de un contenteditable hace que iOS/WebKit
+   dibuje el cursor desplazado respecto al texto. */
+.animate-slide-in-right {
+  animation: slide-in-right 0.32s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+}
+/* Conmutador de pestañas de lectura: entra con un fundido + escala. Un pelín más
+   marcada (0.95) para que, al abrir con el pellizco, la rejilla se sienta
+   "ensamblarse" hacia ti. */
+.animate-tabs-in {
+  animation: tabs-in 0.28s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+@keyframes tabs-in {
+  from {
+    opacity: 0;
+    transform: scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .animate-tabs-in {
+    animation: none;
+  }
+}
+
+/* ── Conmutador de pestañas de lectura ─────────────────────────────────────────
+   La animación (ampliar/alejar el carrusel entero) la hace ReadingTabsSwitcher
+   con la Web Animations API. Aquí: el fondo y el fundido del cromo del lector. */
+
+/* Fondo LISO, como la vista de pestañas de Safari: un gris neutro del matiz
+   del tema, más oscuro que las páginas para que las miniaturas resalten
+   (antes: la página + un tinte de color por pestaña, que con la franja
+   difuminada de arriba se veía turbio). Liso también arriba, así que la franja
+   de la hora coincide sin fundidos (ver --tabs-top). */
+.tabs-backdrop {
+  background: var(--tabs-top);
+}
+/* Paleta de las pestañas (un color estable por pestaña: punto y tinte). */
+:root {
+  --tab-c0: oklch(0.56 0.13 240);
+  --tab-c1: oklch(0.58 0.12 155);
+  --tab-c2: oklch(0.56 0.14 295);
+  --tab-c3: oklch(0.6 0.16 20);
+  --tab-c4: oklch(0.66 0.13 70);
+  --tab-c5: oklch(0.6 0.1 195);
+  --tab-c6: oklch(0.6 0.15 340);
+  --tab-c7: oklch(0.55 0.1 110);
+}
+.dark {
+  --tab-c0: oklch(0.72 0.12 240);
+  --tab-c1: oklch(0.72 0.12 155);
+  --tab-c2: oklch(0.72 0.12 295);
+  --tab-c3: oklch(0.72 0.14 20);
+  --tab-c4: oklch(0.78 0.12 70);
+  --tab-c5: oklch(0.74 0.1 195);
+  --tab-c6: oklch(0.74 0.13 340);
+  --tab-c7: oklch(0.72 0.1 110);
+}
+
+/* Miniatura: sombra doble suave (contacto + ambiente). El aro de la actual es
+   un outline (no repinta el contenido). */
+.tab-thumb {
+  border-radius: 22px;
+  outline: 3px solid transparent;
+  outline-offset: 3px;
+  box-shadow:
+    0 1px 3px rgb(0 0 0 / 0.1),
+    0 20px 40px -18px rgb(0 0 0 / 0.45);
+  transition:
+    outline-color 0.2s,
+    transform 0.3s cubic-bezier(0.34, 1.4, 0.64, 1),
+    opacity 0.2s;
+}
+.dark .tab-thumb {
+  box-shadow:
+    0 1px 3px rgb(0 0 0 / 0.35),
+    0 20px 40px -18px rgb(0 0 0 / 0.8);
+}
+.tab-grid[data-calm] .tab-thumb {
+  transition: none;
+}
+.tab-tile[data-active] .tab-thumb {
+  outline-color: var(--tc);
+}
+.tab-grid[data-calm] .tab-tile .tab-thumb,
+.tab-grid[data-selecting] .tab-tile .tab-thumb {
+  outline-color: transparent;
+}
+.tab-tile.tab-lifted {
+  z-index: 10;
+}
+.tab-tile.tab-lifted .tab-thumb {
+  box-shadow:
+    0 4px 10px rgb(0 0 0 / 0.15),
+    0 34px 60px -20px rgb(0 0 0 / 0.6);
+}
+/* Selección: filo azul, check relleno y nombre en azul; las demás, apagadas. */
+.tab-grid[data-selecting] .tab-tile:not([data-selected]) .tab-thumb {
+  opacity: 0.72;
+}
+.tab-tile[data-selected] .tab-thumb {
+  outline-color: var(--primary) !important;
+  transform: scale(0.94);
+}
+.tab-tile[data-selected] .tab-name {
+  color: var(--primary);
+}
+.tab-check {
+  background: color-mix(in oklab, var(--background) 60%, transparent);
+  box-shadow:
+    inset 0 0 0 2px color-mix(in oklab, var(--foreground) 45%, transparent),
+    0 2px 6px rgb(0 0 0 / 0.18);
+  transition:
+    background 0.2s,
+    box-shadow 0.2s,
+    transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.tab-check svg {
+  opacity: 0;
+  transform: scale(0.4);
+  transition:
+    opacity 0.15s,
+    transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.tab-tile[data-selected] .tab-check {
+  background: var(--primary);
+  box-shadow:
+    inset 0 0 0 2px #fff,
+    0 3px 10px color-mix(in oklab, var(--primary) 50%, transparent);
+  transform: scale(1.08);
+}
+.tab-tile[data-selected] .tab-check svg {
+  opacity: 1;
+  transform: none;
+}
+/* Pie y X de la pestaña que se AMPLÍA: solo en reposo (a pantalla completa,
+   la miniatura debe ser la pantalla tal cual). Las vecinas los conservan (salen
+   de la pantalla con la ampliación, como en Safari): antes se fundían los de
+   TODAS, 3 transiciones por pestaña en el mismo cuadro en que arrancaba la
+   ampliación, y con muchas pestañas daba un tirón al empezar. */
+.tab-cap,
+.tab-x,
+.tab-fade {
+  transition: opacity 0.22s ease;
+}
+.tab-grid[data-calm] .tab-tile[data-hero] .tab-cap,
+.tab-grid[data-calm] .tab-tile[data-hero] .tab-x,
+.tab-grid[data-calm] .tab-tile[data-hero] .tab-fade {
+  opacity: 0;
+}
+/* Ampliación (ReadingTabsSwitcher → zoomTiles): cada tarjeta visible lleva la
+   transformación por separado; la que se amplía va por encima de las vecinas
+   (su cola tapa la fila de abajo) y todas quedan bajo el velo y las barras,
+   como cuando se transformaba la cuadrícula entera. Las de fuera de pantalla
+   no se pintan mientras dura. */
+.tab-grid[data-calm] {
+  isolation: isolate;
+}
+.tab-tile[data-hero] {
+  z-index: 4;
+}
+.tab-tile[data-off] {
+  visibility: hidden;
+}
+/* El texto de la miniatura entra y sale con un desvanecido en vez de cortarse. */
+.tab-fade {
+  background: linear-gradient(
+    to bottom,
+    var(--fade-bg) 0,
+    transparent 9%,
+    transparent 76%,
+    var(--fade-bg) 100%
+  );
+}
+/* X de cada miniatura: sólida y sin blur (va sobre una miniatura quieta; con
+   12 pestañas serían 12 capas de desenfoque). */
+.tab-x-solid {
+  background: color-mix(in oklab, var(--background) 88%, transparent);
+  box-shadow:
+    inset 0 0 0 0.5px color-mix(in oklab, var(--foreground) 12%, transparent),
+    0 2px 8px -2px rgb(0 0 0 / 0.22);
+}
+/* Insignia de pestaña fijada: el color de la pestaña sobre material sólido. */
+.tab-pin {
+  color: #fff;
+  background: var(--tc);
+  box-shadow:
+    inset 0 1px 0 color-mix(in oklab, white 30%, transparent),
+    0 2px 8px -2px color-mix(in oklab, var(--tc) 60%, transparent);
+}
+.tab-dot {
+  background: var(--tc);
+  box-shadow: 0 0 0 3px color-mix(in oklab, var(--tc) 18%, transparent);
+}
+
+/* Vidrio de las barras del conmutador: piezas SUELTAS que flotan sobre la
+   cuadrícula que se desplaza (blur real justificado; ver CLAUDE.md). */
+.tabs-glass {
+  background: color-mix(in oklab, var(--card) 58%, transparent);
+  -webkit-backdrop-filter: blur(22px) saturate(1.8);
+  backdrop-filter: blur(22px) saturate(1.8);
+  box-shadow:
+    inset 0 1px 0 color-mix(in oklab, white 55%, transparent),
+    inset 0 0 0 0.5px color-mix(in oklab, white 18%, transparent),
+    0 8px 24px -10px rgb(0 0 0 / 0.35);
+}
+.dark .tabs-glass {
+  background: color-mix(in oklab, var(--card) 55%, transparent);
+  box-shadow:
+    inset 0 1px 0 color-mix(in oklab, white 14%, transparent),
+    inset 0 0 0 0.5px color-mix(in oklab, white 10%, transparent),
+    0 8px 24px -10px rgb(0 0 0 / 0.6);
+}
+/* Color del fondo del conmutador (--tabs-top). La raíz (fija, toca el borde de
+   arriba), <html> y la cabecera oculta del lector (que Safari usaba para teñir
+   la franja de la hora) toman ese mismo color. */
+:root {
+  --tabs-top: color-mix(in srgb, var(--background), var(--foreground) 9%);
+}
+.dark {
+  --tabs-top: color-mix(in srgb, var(--background), var(--foreground) 7%);
+}
+:root:has(.tabs-backdrop) {
+  --chrome-base: var(--tabs-top);
+  background-color: var(--tabs-top);
+}
+html.ts-chrome-hide .reader-head {
+  background: var(--tabs-top);
+}
+.tabs-root {
+  background-color: var(--tabs-top);
+}
+/* Velo inferior: la cuadrícula se funde bajo la barra (sin línea). */
+.tabs-scrim {
+  background: linear-gradient(
+    transparent,
+    color-mix(in oklab, var(--tabs-top) 92%, transparent) 72%
+  );
+}
+
+/* Cromo del lector durante la ampliación: al abrir, la tarjeta cubre la
+   pantalla exacta; cabecera, riel y barra inferior se suben un instante POR
+   ENCIMA del conmutador y se funden, en vez de desaparecer de golpe (y al
+   volver, reaparecen igual). La opacidad va en las láminas de vidrio mismas
+   (.reader-glass/.glassnav): en un ancestro, WebKit deja el "fantasma" del blur. */
+html.ts-chrome-top [data-reader-chrome] {
+  z-index: 100 !important;
+}
+html.ts-chrome-anim .reader-head,
+html.ts-chrome-anim .reader-glass,
+html.ts-chrome-anim .glassnav {
+  transition: opacity 200ms ease !important;
+}
+html.ts-chrome-hide .reader-head,
+html.ts-chrome-hide .reader-glass,
+html.ts-chrome-hide .glassnav {
+  opacity: 0 !important;
+}
+/* Mientras están ocultos bajo el conmutador, los controles van a su sitio SIN
+   animar la posición: al elegir una pestaña el lector los vuelve a mostrar
+   (showNav) con su deslizamiento de 600 ms, que seguía en marcha al retirarse
+   el conmutador y se veía el final (la pastilla y la barra «acomodándose»).
+   Así reaparecen ya quietos y solo se funden. */
+html.ts-chrome-hide [data-reader-chrome],
+html.ts-chrome-hide [data-reader-chrome] * {
+  transition-property: opacity !important;
+}
+
+/* Prevent iOS Safari auto-zoom on focus (requires font-size >= 16px on the editable) */
+.note-editor .ProseMirror {
+  font-size: 16px;
+}
+
+/* ── Note editor & rendered content ── */
+.note-editor,
+.note-content {
+  p {
+    margin: 0 0 0.6em;
+  }
+  p:last-child {
+    margin-bottom: 0;
+  }
+  h1 {
+    font-size: 1.6em;
+    font-weight: 700;
+    line-height: 1.2;
+    margin: 0.1em 0 0.4em;
+  }
+  h2 {
+    font-size: 1.25em;
+    font-weight: 650;
+    line-height: 1.3;
+    margin: 0.1em 0 0.35em;
+  }
+  h3 {
+    font-size: 1.05em;
+    font-weight: 600;
+    line-height: 1.4;
+    margin: 0.1em 0 0.3em;
+  }
+  strong {
+    font-weight: 600;
+  }
+  em {
+    font-style: italic;
+  }
+  u {
+    text-decoration: underline;
+  }
+  s {
+    text-decoration: line-through;
+  }
+  ul {
+    list-style: disc;
+    padding-left: 1.4em;
+    margin: 0 0 0.6em;
+  }
+  ol {
+    list-style: decimal;
+    padding-left: 1.4em;
+    margin: 0 0 0.6em;
+  }
+  li {
+    margin-bottom: 0.2em;
+  }
+  &:focus {
+    outline: none;
+  }
+  .is-editor-empty:first-child::before {
+    content: attr(data-placeholder);
+    color: var(--muted-foreground);
+    opacity: 0.4;
+    pointer-events: none;
+    float: left;
+    height: 0;
+  }
+}
+
+/* Hide horizontal scrollbars on language/version tab rows */
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* ── Sistema de movimiento (Fase 0) ──────────────────────────────────────────
+   Tokens únicos de duración y easing para que TODA la app se anime con el mismo
+   "sabor" iOS, en vez de valores sueltos repartidos por los componentes.
+     · --dur-*   duraciones estándar
+     · --ease-soft         entradas/salidas suaves (lo más usado)
+     · --ease-emphasized   énfasis (arranca rápido, asienta lento) — transiciones
+     · --ease-spring       rebote sutil — para "press", pops y celebraciones
+   Se usan como var() tanto en CSS como en estilos inline de React. */
+:root {
+  --dur-fast: 180ms;
+  --dur-base: 320ms;
+  --dur-slow: 560ms;
+  --ease-soft: cubic-bezier(0.4, 0, 0.2, 1);
+  --ease-emphasized: cubic-bezier(0.2, 0, 0, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+/* Foco accesible (Fase 4): un anillo visible SOLO con teclado (:focus-visible no
+   se dispara con toque/ratón), coherente con la marca. Mejora la navegación por
+   teclado/lector de pantalla sin ensuciar la experiencia táctil. */
+:focus-visible {
+  outline: 2px solid color-mix(in oklab, var(--primary) 65%, transparent);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+/* …salvo en los campos de ESCRITURA: ahí el navegador activa :focus-visible
+   SIEMPRE (también al tocarlos con el dedo), así que en móvil salía un
+   rectángulo del color primario en cada buscador/nota/login. El cursor y el
+   teclado ya indican dónde se escribe; cada campo puede dar su propio estilo
+   de foco (ring, focus-within…). Botones y enlaces conservan el anillo. */
+:is(
+  input:not(
+    [type="checkbox"],
+    [type="radio"],
+    [type="range"],
+    [type="button"],
+    [type="submit"],
+    [type="reset"],
+    [type="color"],
+    [type="file"]
+  ),
+  textarea,
+  [contenteditable]
+):focus-visible {
+  outline: none;
+}
+
+/* Feedback de pulsación reutilizable (Fase 0): cualquier elemento tocable con
+   la clase `press` se hunde un pelín con rebote al tocarlo — el gesto "premium"
+   que hoy faltaba en casi toda la app. Respeta "reducir movimiento". */
+.press {
+  transition: transform var(--dur-fast) var(--ease-spring);
+  -webkit-tap-highlight-color: transparent;
+}
+.press:active {
+  transform: scale(0.955);
+}
+@media (prefers-reduced-motion: reduce) {
+  .press {
+    transition: none;
+  }
+  .press:active {
+    transform: none;
+  }
+}
+
+/* Fundido skeleton→contenido (Fase 3): el contenido real entra con un fundido
+   corto al reemplazar su esqueleto, en vez de "aparecer de golpe". */
+.content-fade {
+  animation: fade-in var(--dur-base) var(--ease-soft) both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .content-fade {
+    animation: none;
+  }
+}
+
+/* Micro-interacción: chispas que brotan al añadir un favorito (Fase 1). Cada
+   chispa recibe su vector --sx/--sy inline. Se apaga con "reducir movimiento". */
+@keyframes fav-spark {
+  0% {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(0.3);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(calc(-50% + var(--sx)), calc(-50% + var(--sy))) scale(1);
+  }
+}
+.fav-spark {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  pointer-events: none;
+  animation: fav-spark 620ms var(--ease-emphasized) forwards;
+}
+@media (prefers-reduced-motion: reduce) {
+  .fav-spark {
+    display: none;
+  }
+}
+
+/* ── Entrada en cascada (Fase 3) ──────────────────────────────────────────────
+   Los hijos DIRECTOS de un contenedor .stagger aparecen escalonados (float-up
+   con retraso creciente), en vez de todos de golpe — ese "cascadeo" tan iOS.
+   Se reproduce al montar la lista (cambiar de pestaña, primera carga). Basado en
+   nth-child para no tener que tocar cada elemento; a partir del 12º entran ya
+   sin retraso extra. Se apaga con "reducir movimiento". */
+.stagger > * {
+  animation: float-up var(--dur-slow) var(--ease-emphasized) backwards;
+}
+.stagger > *:nth-child(1) {
+  animation-delay: 0ms;
+}
+.stagger > *:nth-child(2) {
+  animation-delay: 55ms;
+}
+.stagger > *:nth-child(3) {
+  animation-delay: 110ms;
+}
+.stagger > *:nth-child(4) {
+  animation-delay: 165ms;
+}
+.stagger > *:nth-child(5) {
+  animation-delay: 220ms;
+}
+.stagger > *:nth-child(6) {
+  animation-delay: 275ms;
+}
+.stagger > *:nth-child(7) {
+  animation-delay: 330ms;
+}
+.stagger > *:nth-child(8) {
+  animation-delay: 385ms;
+}
+.stagger > *:nth-child(9) {
+  animation-delay: 440ms;
+}
+.stagger > *:nth-child(10) {
+  animation-delay: 495ms;
+}
+.stagger > *:nth-child(11) {
+  animation-delay: 550ms;
+}
+.stagger > *:nth-child(n + 12) {
+  animation-delay: 605ms;
+}
+@media (prefers-reduced-motion: reduce) {
+  .stagger > * {
+    animation: none;
+  }
+}
+
+/* ── Transiciones de página (Fase 2) ─────────────────────────────────────────
+   La navegación entre secciones usa la View Transitions API (via el prop
+   `viewTransition` de TanStack Router): un fundido cruzado suave en lugar del
+   corte seco. El contenedor del devocional comparte identidad (`devo-hero`) con
+   la tarjeta "Devocional de hoy" del inicio, así que al abrirlo la tarjeta SE
+   TRANSFORMA en la cabecera del devocional (shared element). */
+.vt-devo {
+  view-transition-name: devo-hero;
+}
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: var(--dur-base);
+  animation-timing-function: var(--ease-soft);
+}
+::view-transition-group(devo-hero) {
+  animation-duration: var(--dur-slow);
+  animation-timing-function: var(--ease-emphasized);
+}
+/* Durante una transición de página (html.vt-running) las «fotos» no aplican
+   `backdrop-filter`. La barra y la pastilla del lector ya no lo usan (vidrio
+   claro, ver .glassnav), así que salen igual; solo la mini de música necesita
+   un fondo casi opaco mientras dura. */
+html.vt-running .mini-player-glass {
+  background-color: rgb(23 23 23 / 0.9);
+}
+/* Con "reducir movimiento" la navegación es instantánea (sin fundido ni morph). */
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+}
+
+/* ── Sheet de acciones del versículo — cristal (parte del sistema de glass) ───
+   Mismo lenguaje que la barra inferior: vidrio esmerilado sobre tokens del tema
+   (claro/oscuro solos), reflejo especular superior (borde + inset highlight) y
+   una sombra suave. Reemplaza los grises de iOS hardcodeados del contenedor. */
+.verse-sheet {
+  background: color-mix(in oklab, var(--card) 74%, transparent);
+  -webkit-backdrop-filter: blur(34px) saturate(2);
+  backdrop-filter: blur(34px) saturate(2);
+  border-top: 1px solid color-mix(in oklab, var(--foreground) 12%, transparent);
+  border-radius: 28px 28px 0 0;
+  box-shadow:
+    0 1px 0 color-mix(in oklab, var(--card) 72%, transparent) inset,
+    0 -14px 44px -16px rgb(0 0 0 / 0.3);
+}
+/* Hojas con listas sobre el texto del lector (elegir libro, idioma y versión,
+   ajustes, compartir): cuerpo casi opaco. Al 74 % los versículos grandes de
+   detrás se seguían leyendo entre las filas. SIN blur: al 93 % el desenfoque no
+   se veía, y como el contenido de la hoja se desplaza, el blur de 34 px de
+   casi toda la pantalla se recalculaba en CADA cuadro del scroll (medido: ~16
+   ms/cuadro con blur vs ~4 ms sin él en el selector de libros). */
+.verse-sheet.sheet-solid {
+  /* Opaca: sin blur, incluso con un 2–5 % de transparencia los versículos
+     grandes de detrás se adivinaban entre las filas. El filo de luz, la sombra
+     y las fichas de dentro conservan el lenguaje de vidrio. */
+  background: var(--card);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+/* Controles de vidrio dentro del sheet del versículo (mismo lenguaje que la
+   barra): pista y chips de acción (el segmentado del subrayado ya usa
+   .seg-track/.seg-ind, como el resto).
+   Usan una elevación tenue de --foreground sobre el sheet esmerilado. */
+.sheet-track {
+  background: color-mix(in oklab, var(--foreground) 6%, transparent);
+  border: 1px solid color-mix(in oklab, var(--foreground) 7%, transparent);
+}
+.sheet-chip {
+  background: color-mix(in oklab, var(--foreground) 8%, transparent);
+  border: 1px solid color-mix(in oklab, var(--foreground) 8%, transparent);
+  box-shadow: 0 1px 1px color-mix(in oklab, var(--foreground) 12%, transparent) inset;
+}
+
+/* Superficie de cristal reutilizable del lector (pastilla de capítulos y sus
+   botones): mismo lenguaje que la barra inferior — relleno translúcido de --card
+   + desenfoque + filo de luz —, para que todo tenga una estética uniforme. No
+   pone borde propio (el `ring` de Tailwind del elemento da el contorno). */
+.reader-glass {
+  /* MISMO material que la barra inferior (variables compartidas arriba):
+     velo transparente en degradado, blur 8 px (antes 20: más barato), filo de
+     luz y sombra. Sus íconos llevan el mismo filo nítido que los de la barra
+     para leerse sobre el texto que pasa por debajo. */
+  background: var(--nav-fill);
+  border: 1px solid var(--nav-edge);
+  box-shadow:
+    var(--nav-outline),
+    var(--nav-drop),
+    var(--nav-sheen);
+}
+/* EN EL LECTOR lo de detrás es el TEXTO que se lee (grande y con mucho
+   contraste), no tarjetas: con el velo normal, «‹ 23 / 150 ›» y las etiquetas
+   de la barra se mezclaban con las letras. Mismo vidrio claro, velo más
+   denso, para la pastilla siempre y para la barra solo dentro del lector
+   (`html[data-reader]`, lo pone AppShell). `html` delante: estas reglas van
+   antes en el archivo que las variables compartidas y deben ganarles. */
+html[data-reader] .glassnav {
+  --nav-fill:
+    linear-gradient(160deg, rgb(255 255 255 / 0.5), rgb(255 255 255 / 0) 55%),
+    rgb(250 251 254 / 0.78);
+}
+html.dark[data-reader] .glassnav {
+  --nav-fill:
+    linear-gradient(160deg, rgb(255 255 255 / 0.1), rgb(255 255 255 / 0) 50%),
+    rgb(11 14 24 / 0.8);
+}
+/* La pastilla, algo MÁS densa que la barra (nov. 2026): bajo la barra lo de
+   detrás ya llega apagado por .nav-fade (hasta un 90 % del color de la
+   página), bajo la pastilla no. Con el mismo velo, la pastilla se veía más
+   transparente que la barra; así las dos se VEN iguales. Mismo brillo, filo
+   y sombra. */
+html .reader-glass {
+  --nav-fill:
+    linear-gradient(160deg, rgb(255 255 255 / 0.5), rgb(255 255 255 / 0) 55%),
+    rgb(250 251 254 / 0.9);
+}
+html.dark .reader-glass {
+  --nav-fill:
+    linear-gradient(160deg, rgb(255 255 255 / 0.1), rgb(255 255 255 / 0) 50%),
+    rgb(11 14 24 / 0.9);
+}
+.reader-glass svg {
+  filter: drop-shadow(0 0 0.6px var(--nav-halo-tight)) drop-shadow(0 0 0.6px var(--nav-halo-tight));
+}
+.reader-glass :is(span, button) {
+  text-shadow:
+    0 0 1px var(--nav-halo-tight),
+    0 0 4px var(--nav-halo-soft);
+}
+/* Cabecera del lector (ReaderHeader): OPACA, a todo el ancho y sin blur, del
+   color de la página; cubre barra de estado + botones (con ella tiñe iOS la
+   franja de la hora). Un degradado corto funde el texto que pasa por debajo.
+   Se mueve solo con transform (sale entera, degradado incluido). */
+.reader-head {
+  background: var(--background);
+}
+.reader-head::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 100%;
+  height: 14px;
+  pointer-events: none;
+  background: linear-gradient(
+    to bottom,
+    var(--background),
+    color-mix(in oklab, var(--background) 0%, transparent)
+  );
+}
+/* Piezas de la cabecera (racha, menú y pastilla libro|versión): superficie
+   SÓLIDA elevada, sin blur — relleno de tarjeta con levísimo degradado, filo
+   de luz, contorno fino y sombra en dos capas. */
+.head-chip {
+  background: linear-gradient(180deg, color-mix(in oklab, var(--card), #fff 6%), var(--card));
+  box-shadow:
+    inset 0 1px 0 color-mix(in oklab, #fff 75%, transparent),
+    0 0 0 1px color-mix(in oklab, var(--foreground) 7%, transparent),
+    0 1px 2px rgb(0 0 0 / 0.05),
+    0 6px 16px -8px rgb(0 0 0 / 0.18);
+  -webkit-tap-highlight-color: transparent;
+}
+.dark .head-chip {
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.07),
+    0 0 0 1px rgb(255 255 255 / 0.07),
+    0 1px 2px rgb(0 0 0 / 0.3),
+    0 8px 18px -10px rgb(0 0 0 / 0.7);
+}
+
+/* ── Barra inferior "cristal iOS ultrafino" (experimento) ─────────────────────
+   Material translúcido de verdad estilo iOS: MUY poco cuerpo (ultrafino) + blur
+   suave grande + SATURACIÓN + BRILLO + CONTRASTE (la «vibrancy» que aviva y da
+   cuerpo luminoso al contenido que pasa por debajo) + rim de luz + grano fino.
+   Los íconos NO se pierden: llevan una sombra sutil para separarse del cristal.
+   Indicador de selección SIN fondo (ícono relleno + etiqueta bold). --glass-*
+   ajusta el material por claro/oscuro. */
+/* Material de vidrio COMPARTIDO por la barra inferior y la pastilla del lector
+   (`.reader-glass`): mismas variables, así se ven como una sola familia. */
+.glassnav,
+.reader-glass {
+  /* Material claro por defecto — MATERIAL NEUTRO (variante "B" validada en el
+     Glass Lab sobre iPhone/Safari real).
+     El efecto lo hace el backdrop-filter que muestrea el contenido que pasa por
+     DEBAJO de la barra; NO un velo encima. Para que el vidrio NO se vea como un
+     panel blanco/gris lechoso, se elimina el velo de luminancia propio:
+       · tint 0: la barra no pone color/veladura, el color lo pone el contenido.
+       · brightness 1: sin aclarar (antes 1.04 lavaba los colores del fondo).
+       · sin sheen ::before (antes añadía un velo blanco encima).
+       · saturate 1.4: algo de «vibrancy» sin teñir de rojo/rosa el fondo.
+       · blur 20px: difumina el texto (ilegible) conservando formas y colores.
+     Nota (límite real): una web/PWA solo tiene backdrop-filter de CSS; Safari iOS
+     lo compone menos «vidrioso» que el material NATIVO de iOS (UIVisualEffectView,
+     el que usa WhatsApp y que Apple no expone a la web). Esto es lo más cerca que
+     se puede llegar en web; no igualará al vidrio nativo. */
+  --glass-body: oklch(1 0 0);
+  --glass-hi: oklch(1 0 0);
+  --glass-lo: oklch(0.32 0.02 250);
+  --glass-bright: 1;
+  --glass-contrast: 1.03;
+  /* Claro = variante "B · Escarchado" (elegida en el artefacto de sept. 2026):
+     sin velo, sobre fondo claro el filo blanco no se veía y la barra quedaba
+     plana/lechosa. Un velo blanco leve (como el material claro de iOS) le da
+     cuerpo, y un contorno oscuro finísimo + sombra la despegan del fondo.
+     Mismo coste: el desenfoque ya existía; solo cambian color, borde y sombra. */
+  /* Nov. 2026: el 34 % se veía MUY opaco (en oscuro el velo es 0 %). Velo
+     mucho más leve; el contorno y la sombra la siguen despegando del fondo. */
+  --glass-tint: 12%;
+  /* Nov. 2026 · «Transparente» (elegida en el artefacto de vidrio): desenfoque
+     bajo (7 px, antes 20: además es MÁS barato, el coste crece con el radio),
+     casi sin tinte —un degradado de luz en diagonal— y filo de luz arriba. Los
+     íconos y etiquetas llevan un halo para no perderse sobre el texto que pasa
+     por debajo. Si se ve demasiado transparente, revertir a 20px + tinte 12 %. */
+  /* Nov. 2026 (2.ª vuelta, visto en iPhone): con saturate 1,6 el morado o
+     el rosa de detrás se veían MÁS vivos que fuera de la barra y la tinta gris
+     se perdía; y el halo blanco amplio dejaba manchas lechosas. Ahora el
+     cristal APLACA lo de detrás (saturación casi neutra + algo de brillo y un
+     velo blanco en degradado algo más presente) y la tinta va oscura, con
+     solo un filo de luz de 1 px. Sigue siendo transparente. */
+  --glass-blur: 8px;
+  --glass-sat: 1.2;
+  --glass-bright: 1.04;
+  --glass-contrast: 1;
+  /* VIDRIO CLARO, SIN DESENFOQUE (nov. 2026, pedido por el dueño). Al rebotar
+     la página iOS le quitaba el `backdrop-filter` a la barra y quedaba un
+     cristal nítido, con lo de detrás visible sin emborronar: gustó más que el
+     normal. Ahora ese es el material SIEMPRE, hecho a propósito y sin
+     `backdrop-filter`: un velo (claro en claro, ahumado en oscuro) con un
+     brillo en diagonal, filo de luz y sombra. Se ve igual quieta, al
+     desplazar, al rebotar y en las transiciones, y no cuesta nada de pintar.
+     NO volver a ponerle `backdrop-filter`: volvería el cambio de aspecto al
+     rebotar. Las variables --glass-blur/-sat/-bright ya no se usan. */
+  --nav-fill:
+    linear-gradient(160deg, rgb(255 255 255 / 0.55), rgb(255 255 255 / 0) 55%),
+    rgb(250 251 254 / 0.7);
+  --nav-sheen: 0 1.5px 0 rgb(255 255 255 / 0.95) inset, 0 -8px 16px -10px rgb(255 255 255 / 0.6) inset;
+  --nav-edge: oklch(1 0 0 / 0.55);
+  --nav-outline: 0 0 0 0.5px oklch(0.3 0.02 250 / 0.16);
+  --nav-drop: 0 14px 32px -16px rgb(20 25 45 / 0.28), 0 2px 6px -2px rgb(20 25 45 / 0.1);
+  /* Halo de íconos y etiquetas: en claro, CLARO. Una sombra oscura bajo un
+     glifo oscuro no lo separa del cristal, lo emborrona (se veían «sucios»);
+     en oscuro la sombra oscura bajo un glifo claro sí lo recorta (ver .dark). */
+  --nav-glyph-halo: 0 0 4px rgb(255 255 255 / 0.95);
+  /* Filo de luz de los íconos/etiquetas: uno fino de 1 px y otro suave de
+     3 px. Va en la propia barra (capa compuesta): se pinta una vez. */
+  --nav-halo-tight: rgb(255 255 255 / 0.85);
+  --nav-halo-soft: rgb(255 255 255 / 0.5);
+  --nav-ink: 86%;
+
+}
+.glassnav {
+  position: relative;
+  border-radius: 27px;
+  padding: 6px 9px;
+  background: var(--nav-fill);
+  border: 1px solid var(--nav-edge);
+  box-shadow:
+    var(--nav-outline),
+    var(--nav-drop),
+    var(--nav-sheen);
+  overflow: hidden;
+}
+/* Material oscuro — también NEUTRO (variante "B"): sin veladura gris ni brillo
+   extra, que era justo lo que en oscuro convertía el vidrio en un panel gris.
+   Se conservan --glass-hi/-lo para el borde y la sombra interna (neutros). */
+.dark :is(.glassnav, .reader-glass) {
+  --glass-body: oklch(0.5 0.008 250);
+  --glass-hi: oklch(0.96 0.008 250);
+  --glass-lo: oklch(0.08 0.01 250);
+  --glass-bright: 1;
+  --glass-contrast: 1.05;
+  --glass-tint: 0%;
+  --glass-sat: 1.1;
+  --glass-bright: 0.92;
+  --nav-fill:
+    linear-gradient(160deg, rgb(255 255 255 / 0.1), rgb(255 255 255 / 0) 50%),
+    rgb(11 14 24 / 0.72);
+  --nav-sheen: 0 1.5px 0 rgb(255 255 255 / 0.28) inset;
+  --nav-edge: color-mix(in oklab, var(--glass-hi) 22%, transparent);
+  --nav-outline: 0 0 0 0 transparent;
+  --nav-drop: 0 16px 40px -22px rgb(0 0 0 / 0.45);
+  --nav-glyph-halo: 0 0 4px rgb(0 0 0 / 0.85);
+  --nav-halo-tight: rgb(0 0 0 / 0.75);
+  --nav-halo-soft: rgb(0 0 0 / 0.35);
+  --nav-ink: 82%;
+}
+/* Material neutro (variante "B"): SIN sheen ::before. El rim/sheen añadía un
+   velo blanco encima que restaba translucidez; se elimina para que el color lo
+   ponga solo el contenido de debajo. El borde y la sombra interna del box-shadow
+   dan el relieve mínimo. (Se conserva el grano ::after para evitar el look
+   «plástico».) */
+.glassnav::before {
+  content: none;
+}
+/* DEGRADADO BAJO LA BARRA (nov. 2026), como el borde inferior de iOS: lo que
+   se desplaza se va apagando hacia el color de la página antes de llegar a la
+   barra, así el texto de detrás no compite con las etiquetas. Es lo que hace
+   legible la barra de iOS, más que el cristal. Solo un degradado de color:
+   sin `backdrop-filter` (no cambia al rebotar) y sin coste al desplazar. Va
+   dentro del bloque sticky de la barra (AppShell) y se funde con ella. */
+.nav-fade {
+  position: absolute;
+  inset: 0;
+  /* Bajo la mini de música y la barra (el bloque sticky es su contexto). */
+  z-index: -1;
+  pointer-events: none;
+  --nf: var(--chrome-base, var(--background));
+  background: linear-gradient(
+    to bottom,
+    color-mix(in srgb, var(--nf) 0%, transparent) 0%,
+    color-mix(in srgb, var(--nf) 38%, transparent) 30%,
+    color-mix(in srgb, var(--nf) 74%, transparent) 62%,
+    color-mix(in srgb, var(--nf) 90%, transparent) 100%
+  );
+}
+/* Grano fino: textura de esmerilado real (evita el look «plástico»). */
+.glassnav::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  border-radius: inherit;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='140' height='140'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix type='saturate' values='0'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>");
+  background-size: 140px 140px;
+  opacity: 0.05;
+  mix-blend-mode: soft-light;
+  pointer-events: none;
+}
+
+/* Indicador de selección SIN fondo: el ícono relleno + la etiqueta en negrita
+   marcan la pestaña activa. El contenedor solo apila los dos íconos y anima el
+   color. La SOMBRA sutil evita que los íconos se pierdan sobre el cristal. */
+.glassnav-icon {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 24px;
+  /* Tinta OPACA (mezclada con el fondo, no con transparente): una tinta
+     translúcida tomaba el color de lo que pasa por detrás y sobre una tarjeta
+     rosa los íconos inactivos «desaparecían». */
+  color: color-mix(in oklab, var(--foreground) var(--nav-ink, 62%), var(--background));
+  transition: color 0.25s;
+  /* Contorno NÍTIDO (dos sombras de 0,6 px, sin difuminar lejos): separa el
+     trazo de cualquier fondo sin manchas lechosas. */
+  filter: drop-shadow(0 0 0.6px var(--nav-halo-tight)) drop-shadow(0 0 0.6px var(--nav-halo-tight));
+}
+.glassnav-tab.active .glassnav-icon {
+  color: var(--foreground);
+}
+/* Rebote al tocar (como la barra de iOS): mientras se presiona, el ícono se
+   hunde; al soltar salta un poco por encima de su tamaño y se asienta
+   (src/lib/tab-bounce.ts). Solo transform: no repinta. */
+.glassnav-tab .glassnav-icon {
+  transition:
+    color 0.25s,
+    scale 0.14s ease-out;
+}
+/* Al pulsar, el ícono se hunde (propiedad `scale`, no `transform`: así el
+   resorte de abajo y el salto (`translate`) se suman sin pisarse). */
+.glassnav-tab:active .glassnav-icon {
+  scale: 0.84;
+}
+/* Rebote con RESORTE de verdad (nov. 2026): la curva `linear()` sale de la
+   física de un muelle (amortiguación 0,32), no de 4 puntos a mano: sube un
+   6 %, cae un pelín y se asienta solo. Encima, un saltito hacia arriba. Solo
+   transform: no repinta. Navegadores sin `linear()` usan la cubic-bezier. */
+.glassnav-icon.is-bounce {
+  --tab-spring: cubic-bezier(0.3, 1.6, 0.5, 1);
+  animation:
+    tab-pop 600ms var(--tab-spring) both,
+    tab-lift 420ms cubic-bezier(0.3, 0.7, 0.4, 1) both;
+}
+@supports (animation-timing-function: linear(0, 1)) {
+  .glassnav-icon.is-bounce {
+    --tab-spring: linear(
+      0, 0.073, 0.258, 0.505, 0.765, 0.999, 1.18, 1.296, 1.344, 1.333, 1.278, 1.197, 1.107, 1.022,
+      0.954, 0.907, 0.884, 0.882, 0.897, 0.923, 0.954, 0.984, 1.01, 1.028, 1.039, 1.041, 1.038,
+      1.03, 1.019, 1.008, 1
+    );
+  }
+}
+@keyframes tab-pop {
+  from {
+    scale: 0.82;
+  }
+  to {
+    scale: 1;
+  }
+}
+@keyframes tab-lift {
+  0% {
+    translate: 0 0;
+  }
+  38% {
+    translate: 0 -3px;
+  }
+  100% {
+    translate: 0 0;
+  }
+}
+/* La barra ENTERA rebota: se aplasta DESDE donde tocaste (--tap-x, lo pone
+   tab-bounce.ts) y se estira con un resorte suave (amortiguación 0,55, sin
+   temblar). Solo transform y medio segundo: el desenfoque se recalcula
+   únicamente mientras dura. Sin esto en bajo consumo / gama baja. */
+.glassnav.is-bar-bounce {
+  --bar-spring: cubic-bezier(0.3, 1.3, 0.5, 1);
+  transform-origin: var(--tap-x, 50%) 50%;
+  animation: bar-bounce 520ms var(--bar-spring) both;
+}
+@supports (animation-timing-function: linear(0, 1)) {
+  .glassnav.is-bar-bounce {
+    --bar-spring: linear(
+      0, 0.06, 0.205, 0.39, 0.582, 0.756, 0.899, 1.005, 1.075, 1.114, 1.126, 1.12, 1.103, 1.08,
+      1.056, 1.033, 1.015, 1.001, 0.991, 0.986, 0.984, 0.985, 0.987, 0.989, 0.993, 0.995, 0.998,
+      1, 1
+    );
+  }
+}
+@keyframes bar-bounce {
+  from {
+    scale: 0.97 0.93;
+  }
+  to {
+    scale: 1 1;
+  }
+}
+html:is(.low-fps, .low-end) .glassnav.is-bar-bounce {
+  animation: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .glassnav.is-bar-bounce,
+  .glassnav-icon.is-bounce {
+    animation: none;
+  }
+  .glassnav-tab:active .glassnav-icon {
+    scale: none;
+  }
+}
+/* Etiquetas: misma tinta opaca; filo de luz fino (un halo amplio dejaba
+   manchas lechosas sobre fondos de color). */
+.glassnav-tab .glassnav-lbl {
+  /* Filo de luz fino + uno suave (sin contorno de trazo: no gustó). */
+  text-shadow:
+    0 0 1px var(--nav-halo-tight),
+    0 0 4px var(--nav-halo-soft);
+}
+.glassnav-tab:not(.active) .glassnav-lbl {
+  color: color-mix(in oklab, var(--foreground) var(--nav-ink, 62%), var(--background));
+}
+/* Íconos apilados: contorno (inactivo) y relleno (activo) se funden con opacidad. */
+.glassnav-ico {
+  position: absolute;
+  transition: opacity 0.18s;
+}
+.glassnav-ico-sol {
+  opacity: 0;
+}
+.glassnav-tab.active .glassnav-ico-out {
+  opacity: 0;
+}
+.glassnav-tab.active .glassnav-ico-sol {
+  opacity: 1;
+}
+@media (prefers-reduced-motion: reduce) {
+  .glassnav-ico {
+    transition: none;
+  }
+}
+
+/* Versículos de un enlace compartido (?hl=): velo suave, no un bloque sólido.
+   Un subrayado propio del usuario (estilo inline) tiene prioridad. */
+.shared-verse {
+  background-color: color-mix(in oklch, var(--primary) 13%, transparent);
+  box-shadow: 0 0 0 2px color-mix(in oklch, var(--primary) 13%, transparent);
+  animation: shared-verse-in 900ms ease-out;
+}
+@keyframes shared-verse-in {
+  from {
+    background-color: color-mix(in oklch, var(--primary) 32%, transparent);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .shared-verse {
+    animation: none;
+  }
+}
+
+/* Botones de las hojas de compartir (ShareActions): dos gemelos de vidrio con
+   un velo del color primario — mismo material que los chips del sheet, SIN
+   backdrop-filter propio (el sheet ya desenfoca: una sola capa de blur). */
+.share-action {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  height: 3rem;
+  border-radius: 1rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--primary);
+  background:
+    linear-gradient(180deg, color-mix(in oklab, #fff 12%, transparent), transparent 60%),
+    color-mix(in oklab, var(--primary) 12%, transparent);
+  border: 1px solid color-mix(in oklab, var(--primary) 26%, transparent);
+  box-shadow:
+    0 1px 0 color-mix(in oklab, #fff 35%, transparent) inset,
+    0 6px 16px -10px rgb(0 0 0 / 0.3);
+  transition:
+    transform 120ms ease,
+    background-color 150ms ease;
+}
+.dark .share-action {
+  background:
+    linear-gradient(180deg, color-mix(in oklab, #fff 6%, transparent), transparent 60%),
+    color-mix(in oklab, var(--primary) 16%, transparent);
+  box-shadow:
+    0 1px 0 color-mix(in oklab, #fff 10%, transparent) inset,
+    0 6px 16px -10px rgb(0 0 0 / 0.6);
+}
+/* "Compartir texto": mismo gemelo pero neutro (sin velo primario), para que
+   "Compartir imagen" sea la única con color y no se confundan. */
+.share-action-plain {
+  color: var(--foreground);
+  background:
+    linear-gradient(180deg, color-mix(in oklab, #fff 12%, transparent), transparent 60%),
+    color-mix(in oklab, var(--foreground) 5%, transparent);
+  border-color: color-mix(in oklab, var(--foreground) 12%, transparent);
+}
+.dark .share-action-plain {
+  background:
+    linear-gradient(180deg, color-mix(in oklab, #fff 6%, transparent), transparent 60%),
+    color-mix(in oklab, var(--foreground) 7%, transparent);
+}
+.share-action:active {
+  transform: scale(0.97);
+}
+
+/* Ecualizador de «Escuchando» (hoja de lectura en voz alta). Solo transform:
+   corre en el compositor, sin repintar la hoja. */
+@keyframes speech-eq {
+  0%,
+  100% {
+    transform: scaleY(0.35);
+  }
+  50% {
+    transform: scaleY(1);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  [style*="speech-eq"] {
+    animation: none !important;
+  }
+}
+
+/* Halo que late sobre los botones que explica un aviso de primera vez
+   (CoachMark). Solo transform/opacity: corre en el compositor. */
+.speech-halo {
+  position: relative;
+}
+.speech-halo::after {
+  content: "";
+  position: absolute;
+  inset: -3px;
+  border-radius: 9999px;
+  border: 2px solid var(--primary);
+  opacity: 0;
+  pointer-events: none;
+  animation: speech-halo 1.6s cubic-bezier(0.2, 0.7, 0.3, 1) infinite;
+}
+@keyframes speech-halo {
+  0% {
+    opacity: 0.85;
+    transform: scale(0.9);
+  }
+  70%,
+  100% {
+    opacity: 0;
+    transform: scale(1.25);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .speech-halo::after {
+    animation: none;
+    opacity: 0.6;
+    transform: none;
+  }
+}
+
+/* ── Selector de libros: material «relieve» (nov. 2026) ──────────────────────
+   Pestaña Biblia + hoja «Elegir libro» del lector (src/components/books/
+   BookPickerParts.tsx). Superficie SÓLIDA con degradado mínimo, filo de luz
+   arriba y sombra en capas — de la familia de .head-chip. SIN backdrop-filter
+   (regla «vidrio sin tirones»): son 66 fichas en listas que se desplazan.
+   La sombra grande va MUY difusa y baja de opacidad: con 66 fichas seguidas
+   una sombra marcada se veía «abombada» (ver .glass-flat). */
+/* Fondo = background-color (cambia de estado con una transición suave) + una
+   capa de brillo FIJA en background-image (--tile-sheen): un degradado no se
+   interpola, así que antes la ficha elegida saltaba de golpe. */
+:is(.book-tile, .raised) {
+  --tile-hi: color-mix(in oklab, #fff 70%, transparent);
+  --tile-edge: color-mix(in oklab, var(--foreground) 7.5%, transparent);
+  --tile-sheen: linear-gradient(180deg, rgb(255 255 255 / 0.06), rgb(255 255 255 / 0));
+  background-color: var(--card);
+  background-image: var(--tile-sheen);
+  box-shadow:
+    inset 0 1px 0 var(--tile-hi),
+    0 0 0 1px var(--tile-edge),
+    0 1px 2px rgb(15 23 42 / 0.04),
+    0 6px 14px -10px rgb(15 23 42 / 0.14);
+  transition:
+    transform var(--dur-fast) var(--ease-spring),
+    background-color 220ms ease,
+    box-shadow 220ms ease;
+  -webkit-tap-highlight-color: transparent;
+}
+:is(.book-tile, .raised):active {
+  transform: scale(0.975);
+}
+:is(.book-tile, .raised)[data-state="current"] {
+  background-color: color-mix(in oklab, var(--card), var(--primary) 5%);
+  box-shadow:
+    inset 0 1px 0 var(--tile-hi),
+    0 0 0 1.5px color-mix(in oklab, var(--primary) 50%, transparent),
+    0 6px 16px -10px color-mix(in oklab, var(--primary) 55%, transparent);
+}
+:is(.book-tile, .raised)[data-state="done"] {
+  --tile-edge: color-mix(in oklab, var(--success) 30%, transparent);
+}
+.dark :is(.book-tile, .raised) {
+  --tile-hi: rgb(255 255 255 / 0.06);
+  --tile-edge: rgb(255 255 255 / 0.075);
+  --tile-sheen: linear-gradient(180deg, rgb(255 255 255 / 0.03), rgb(255 255 255 / 0));
+  box-shadow:
+    inset 0 1px 0 var(--tile-hi),
+    0 0 0 1px var(--tile-edge),
+    0 1px 2px rgb(0 0 0 / 0.3),
+    0 8px 16px -12px rgb(0 0 0 / 0.7);
+}
+.dark :is(.book-tile, .raised)[data-state="current"] {
+  background-color: color-mix(in oklab, var(--card), var(--primary) 8%);
+  box-shadow:
+    inset 0 1px 0 var(--tile-hi),
+    0 0 0 1.5px color-mix(in oklab, var(--primary) 50%, transparent),
+    0 8px 18px -12px color-mix(in oklab, var(--primary) 50%, transparent);
+}
+/* Modo vidrio: cristal esmerilado sobre el fondo ambiental. Antes era blanco
+   translúcido con filo BLANCO: sobre el ambiente pastel (y dentro de hojas
+   blancas) los botones se perdían, sin borde ni volumen. Ahora, como un botón
+   de cristal de iOS: cuerpo más opaco, filo de luz arriba, CONTORNO teñido del
+   matiz del tema (oscuro, se ve sobre blanco y sobre el ambiente) y sombra
+   teñida. Sin backdrop-filter (vidrio sin tirones). */
+[data-glass] :is(.book-tile, .raised) {
+  --tile-hi: color-mix(in oklab, #fff 95%, transparent);
+  --tile-edge: oklch(0.4 calc(0.05 * var(--g-c)) var(--g-h) / 0.14);
+  --tile-sheen: linear-gradient(180deg, rgb(255 255 255 / 0.58), rgb(255 255 255 / 0));
+  background-color: rgb(255 255 255 / 0.76);
+  box-shadow:
+    inset 0 1px 0 var(--tile-hi),
+    0 0 0 1px var(--tile-edge),
+    0 1px 2px oklch(0.35 calc(0.04 * var(--g-c)) var(--g-h) / 0.08),
+    0 8px 18px -12px oklch(0.35 calc(0.05 * var(--g-c)) var(--g-h) / 0.32);
+}
+.dark[data-glass] :is(.book-tile, .raised) {
+  /* Oscuro: lámina CASI OPACA y más profunda, luz solo por arriba. Antes era
+     un tono más claro al 80 % con aro blanco del 12 % alrededor: sobre fondo
+     oscuro eso se leía como una neblina lechosa. */
+  --tile-hi: rgb(255 255 255 / 0.085);
+  --tile-edge: rgb(255 255 255 / 0.06);
+  --tile-sheen: linear-gradient(180deg, rgb(255 255 255 / 0.035), rgb(255 255 255 / 0));
+  background-color: oklch(0.215 calc(0.03 * var(--g-c)) var(--g-h) / 0.94);
+  box-shadow:
+    inset 0 1px 0 var(--tile-hi),
+    0 0 0 1px var(--tile-edge),
+    0 1px 2px rgb(0 0 0 / 0.45),
+    0 12px 24px -12px rgb(0 0 0 / 0.85);
+}
+
+/* El libro que se lee y el completo conservan su acento también en vidrio
+   (las reglas de vidrio de arriba pisarían su fondo/filo). */
+:is([data-glass], .dark) :is(.book-tile, .raised)[data-state="done"],
+.dark[data-glass] :is(.book-tile, .raised)[data-state="done"] {
+  --tile-edge: color-mix(in oklab, var(--success) 30%, transparent);
+}
+[data-glass] :is(.book-tile, .raised)[data-state="current"],
+.dark[data-glass] :is(.book-tile, .raised)[data-state="current"] {
+  background-color: color-mix(in oklab, var(--card), var(--primary) 6.5%);
+  box-shadow:
+    inset 0 1px 0 var(--tile-hi),
+    0 0 0 1.5px color-mix(in oklab, var(--primary) 55%, transparent),
+    0 8px 18px -10px color-mix(in oklab, var(--primary) 50%, transparent);
+}
+.dark[data-glass] :is(.book-tile, .raised)[data-state="current"] {
+  background-color: color-mix(
+    in oklab,
+    oklch(0.215 calc(0.03 * var(--g-c)) var(--g-h)),
+    var(--primary) 13%
+  );
+}
+:is(.book-tile, .raised):not([data-state="current"]):active {
+  box-shadow:
+    inset 0 1px 0 var(--tile-hi),
+    0 0 0 1px var(--tile-edge),
+    0 1px 1px rgb(0 0 0 / 0.06);
+}
+
+/* Sello del libro: medallón con degradado del color de su sección. */
+.book-seal {
+  width: 2.125rem;
+  height: 2.125rem;
+  border-radius: 10px;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: color-mix(in oklab, var(--c) 88%, var(--foreground));
+  background: linear-gradient(
+    160deg,
+    color-mix(in oklab, var(--c) 18%, transparent),
+    color-mix(in oklab, var(--c) 8%, transparent)
+  );
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.6),
+    inset 0 0 0 1px color-mix(in oklab, var(--c) 24%, transparent);
+}
+.dark .book-seal {
+  color: color-mix(in oklab, var(--c) 62%, var(--foreground));
+  background: linear-gradient(
+    160deg,
+    color-mix(in oklab, var(--c) 26%, transparent),
+    color-mix(in oklab, var(--c) 12%, transparent)
+  );
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.08),
+    inset 0 0 0 1px color-mix(in oklab, var(--c) 28%, transparent);
+}
+.book-seal[data-done] {
+  --c: #10b981;
+  color: #059669;
+}
+.dark .book-seal[data-done] {
+  color: #34d399;
+}
+.done-badge {
+  width: 18px;
+  height: 18px;
+  border-radius: 9999px;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  color: #fff;
+  background: linear-gradient(160deg, #34d399, #059669);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.35),
+    0 2px 6px -2px rgb(5 150 105 / 0.55);
+}
+
+/* Pestañas (AT/NT): carril hundido + pestaña activa en relieve (como una
+   tecla). El estado activo es relieve + texto, nunca un bloque bg-primary. */
+/* Las opciones de un segmentado nunca se ensanchan por su texto: la lámina
+   `.seg-ind` se coloca por índice y quedaba descuadrada (admin, nov. 2026). */
+.seg-track > .seg-btn {
+  min-width: 0;
+}
+.seg-track {
+  position: relative;
+  isolation: isolate;
+  background: color-mix(in oklab, var(--muted), var(--foreground) 2%);
+  box-shadow:
+    inset 0 1px 2px rgb(15 23 42 / 0.07),
+    inset 0 0 0 1px color-mix(in oklab, var(--foreground) 6%, transparent);
+}
+/* Oscuro: carril bien HUNDIDO (más oscuro que la página) para que la lámina
+   clara resalte. Con la receta anterior (fondo −14 % / lámina = tarjeta +3 %)
+   en los temas oscuros sin vidrio ambos casi coincidían (nov. 2026). */
+.dark .seg-track {
+  background: color-mix(in oklab, var(--background), #000 52%);
+  box-shadow:
+    inset 0 1px 3px rgb(0 0 0 / 0.65),
+    inset 0 0 0 1px rgb(255 255 255 / 0.09),
+    0 1px 0 rgb(255 255 255 / 0.06);
+}
+/* En vidrio el carril es un HUECO teñido (más oscuro que lo de alrededor) y
+   la pestaña activa un cristal casi opaco que sobresale: antes ambos eran
+   blancos translúcidos y la pestaña elegida no se distinguía del carril. */
+[data-glass] .seg-track {
+  background: oklch(0.42 calc(0.05 * var(--g-c)) var(--g-h) / 0.08);
+  box-shadow:
+    inset 0 1px 2px oklch(0.3 calc(0.05 * var(--g-c)) var(--g-h) / 0.12),
+    inset 0 0 0 1px oklch(0.4 calc(0.05 * var(--g-c)) var(--g-h) / 0.08),
+    0 1px 0 color-mix(in oklab, #fff 70%, transparent);
+}
+.dark[data-glass] .seg-track {
+  background: rgb(0 0 0 / 0.44);
+  box-shadow:
+    inset 0 1px 3px rgb(0 0 0 / 0.6),
+    inset 0 0 0 1px rgb(255 255 255 / 0.09),
+    0 1px 0 rgb(255 255 255 / 0.06);
+}
+/* Estados que CAMBIAN SUAVE (nov. 2026): antes la opción elegida saltaba de
+   golpe porque su fondo era un degradado (no se interpola). Ahora el relieve
+   es un background-color (+ sombras), que sí se funde; y donde el carril
+   lleva lámina (.seg-ind: <Segmented>, AT/NT, subrayado) la elegida no pinta
+   fondo propio: la lámina se DESLIZA hasta ella (solo transform → compositor,
+   sin repintar). */
+.seg-btn {
+  color: var(--muted-foreground);
+  transition:
+    color 200ms ease,
+    background-color 220ms ease,
+    box-shadow 220ms ease;
+}
+:is(.seg-btn[aria-pressed="true"], .seg-btn.is-on),
+.seg-ind {
+  color: var(--foreground);
+  background-color: var(--card);
+  box-shadow:
+    inset 0 1px 0 color-mix(in oklab, #fff 75%, transparent),
+    0 0 0 1px color-mix(in oklab, var(--foreground) 6%, transparent),
+    0 1px 2px rgb(15 23 42 / 0.06),
+    0 4px 10px -6px rgb(15 23 42 / 0.2);
+}
+/* Lámina en OSCURO (nov. 2026): cristal claro, no «lechoso». Antes era la
+   tarjeta aclarada y teñida de primario (un gris azulado opaco que apenas se
+   despegaba del carril). Ahora es un blanco translúcido NÍTIDO sobre el carril
+   hundido: brillo arriba, filo de luz de 1 px y un contorno finísimo; el
+   contraste lo pone el carril, más oscuro y con borde. Color liso + brillo
+   fijo en background-image, para que encender/apagar siga fundiéndose. */
+.dark :is(:is(.seg-btn[aria-pressed="true"], .seg-btn.is-on), .seg-ind) {
+  background-color: rgb(255 255 255 / 0.11);
+  background-image: linear-gradient(180deg, rgb(255 255 255 / 0.07), rgb(255 255 255 / 0));
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.22),
+    inset 0 0 0 0.5px rgb(255 255 255 / 0.12),
+    0 2px 6px -2px rgb(0 0 0 / 0.55);
+}
+[data-glass] :is(:is(.seg-btn[aria-pressed="true"], .seg-btn.is-on), .seg-ind) {
+  background-color: rgb(255 255 255 / 0.95);
+  box-shadow:
+    inset 0 1px 0 #fff,
+    0 0 0 1px oklch(0.4 calc(0.05 * var(--g-c)) var(--g-h) / 0.12),
+    0 1px 2px oklch(0.35 calc(0.04 * var(--g-c)) var(--g-h) / 0.1),
+    0 4px 12px -5px oklch(0.35 calc(0.05 * var(--g-c)) var(--g-h) / 0.35);
+}
+.dark[data-glass] :is(:is(.seg-btn[aria-pressed="true"], .seg-btn.is-on), .seg-ind) {
+  background-color: rgb(255 255 255 / 0.11);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.22),
+    inset 0 0 0 0.5px rgb(255 255 255 / 0.12),
+    0 2px 6px -2px rgb(0 0 0 / 0.55);
+}
+/* Lámina deslizante: n opciones (--n), elegida --i; el carril es p-1 (4 px)
+   con gap-0.5 (2 px) entre botones. */
+.seg-ind {
+  position: absolute;
+  top: 4px;
+  bottom: 4px;
+  left: 4px;
+  z-index: 0;
+  width: calc((100% - 8px - (var(--n) - 1) * 2px) / var(--n));
+  border-radius: var(--radius-xl);
+  transform: translateX(calc(var(--i) * (100% + 2px)));
+  transition: transform 0.4s var(--ease-emphasized);
+  pointer-events: none;
+}
+:root .seg-track:has(> .seg-ind) > .seg-btn {
+  position: relative;
+  z-index: 1;
+  background-color: transparent;
+  background-image: none;
+  box-shadow: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .seg-ind {
+    transition: none;
+  }
+}
+.seg-count {
+  min-width: 20px;
+  height: 17px;
+  padding: 0 5px;
+  border-radius: 6px;
+  display: inline-grid;
+  place-items: center;
+  font-size: 10px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--muted-foreground);
+  background: color-mix(in oklab, var(--muted-foreground) 12%, transparent);
+  transition:
+    color 150ms ease,
+    background-color 150ms ease;
+}
+:is(.seg-btn[aria-pressed="true"], .seg-btn.is-on) svg {
+  color: var(--primary);
+}
+.seg-btn[aria-pressed="true"] .seg-count {
+  color: var(--primary);
+  background: color-mix(in oklab, var(--primary) 14%, transparent);
+}
+
+/* Chips del índice de secciones y chips que se encienden. Igual que .raised:
+   background-color + brillo fijo (--chip-sheen) para que encender/apagar se
+   funda en vez de saltar. */
+:is(.sec-chip, .chip) {
+  --chip-sheen: linear-gradient(180deg, rgb(255 255 255 / 0.06), rgb(255 255 255 / 0));
+  color: color-mix(in oklab, var(--foreground) 80%, var(--muted-foreground));
+  background-color: var(--card);
+  background-image: var(--chip-sheen);
+  box-shadow:
+    inset 0 1px 0 color-mix(in oklab, #fff 70%, transparent),
+    0 0 0 1px color-mix(in oklab, var(--foreground) 7%, transparent),
+    0 1px 2px rgb(15 23 42 / 0.04);
+  transition:
+    transform var(--dur-fast) var(--ease-spring),
+    color 220ms ease,
+    background-color 220ms ease,
+    box-shadow 220ms ease;
+  -webkit-tap-highlight-color: transparent;
+}
+:is(.sec-chip, .chip):active {
+  transform: scale(0.96);
+}
+.dark :is(.sec-chip, .chip) {
+  --chip-sheen: linear-gradient(180deg, rgb(255 255 255 / 0.03), rgb(255 255 255 / 0));
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.06),
+    0 0 0 1px rgb(255 255 255 / 0.07);
+}
+/* Vidrio: mismo cristal que .raised (cuerpo más opaco + contorno teñido),
+   para que el chip apagado no se funda con el ambiente ni con la hoja. */
+[data-glass] :is(.sec-chip, .chip) {
+  --chip-sheen: linear-gradient(180deg, rgb(255 255 255 / 0.6), rgb(255 255 255 / 0));
+  background-color: rgb(255 255 255 / 0.74);
+  box-shadow:
+    inset 0 1px 0 color-mix(in oklab, #fff 95%, transparent),
+    0 0 0 1px oklch(0.4 calc(0.05 * var(--g-c)) var(--g-h) / 0.13),
+    0 4px 10px -7px oklch(0.35 calc(0.05 * var(--g-c)) var(--g-h) / 0.3);
+}
+.dark[data-glass] :is(.sec-chip, .chip) {
+  --chip-sheen: linear-gradient(180deg, rgb(255 255 255 / 0.035), rgb(255 255 255 / 0));
+  background-color: oklch(0.215 calc(0.03 * var(--g-c)) var(--g-h) / 0.94);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.08),
+    0 0 0 1px rgb(255 255 255 / 0.06),
+    0 4px 12px -6px rgb(0 0 0 / 0.7);
+}
+.sec-chip-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 9999px;
+  flex-shrink: 0;
+  background: var(--c);
+  box-shadow: 0 0 0 2.5px color-mix(in oklab, var(--c) 16%, transparent);
+}
+:is(.sec-chip[aria-current="true"], .chip[aria-pressed="true"], .chip.is-on) {
+  color: color-mix(in oklab, var(--c) 88%, var(--foreground));
+  background-color: color-mix(in oklab, var(--card), var(--c) 9%);
+  box-shadow:
+    inset 0 1px 0 color-mix(in oklab, #fff 60%, transparent),
+    0 0 0 1px color-mix(in oklab, var(--c) 42%, transparent),
+    0 4px 12px -6px color-mix(in oklab, var(--c) 45%, transparent);
+}
+.dark :is(.sec-chip[aria-current="true"], .chip[aria-pressed="true"], .chip.is-on) {
+  color: color-mix(in oklab, var(--c) 62%, var(--foreground));
+  background-color: color-mix(in oklab, var(--card), var(--c) 15%);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.06),
+    0 0 0 1px color-mix(in oklab, var(--c) 45%, transparent);
+}
+[data-glass] :is(.sec-chip[aria-current="true"], .chip[aria-pressed="true"], .chip.is-on) {
+  background-color: color-mix(in oklab, #fff, var(--c) 11%);
+  box-shadow:
+    inset 0 1px 0 color-mix(in oklab, #fff 85%, transparent),
+    0 0 0 1.5px color-mix(in oklab, var(--c) 50%, transparent),
+    0 5px 14px -6px color-mix(in oklab, var(--c) 50%, transparent);
+}
+.dark[data-glass] :is(.sec-chip[aria-current="true"], .chip[aria-pressed="true"], .chip.is-on) {
+  background-color: color-mix(
+    in oklab,
+    oklch(0.215 calc(0.03 * var(--g-c)) var(--g-h)),
+    var(--c) 18%
+  );
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.1),
+    0 0 0 1.5px color-mix(in oklab, var(--c) 50%, transparent),
+    0 5px 14px -6px rgb(0 0 0 / 0.6);
+}
+
+/* Campo hundido (buscador del selector). */
+.field-sunken {
+  color: var(--foreground);
+  background: color-mix(in oklab, var(--muted), var(--foreground) 1.5%);
+  box-shadow:
+    inset 0 1px 2px rgb(15 23 42 / 0.07),
+    inset 0 0 0 1px color-mix(in oklab, var(--foreground) 7%, transparent);
+  transition:
+    background-color 150ms ease,
+    box-shadow 150ms ease;
+}
+.dark .field-sunken {
+  background: color-mix(in oklab, var(--background), #000 14%);
+  box-shadow:
+    inset 0 1px 2px rgb(0 0 0 / 0.45),
+    inset 0 0 0 1px rgb(255 255 255 / 0.07);
+}
+[data-glass] .field-sunken {
+  background: oklch(0.42 calc(0.05 * var(--g-c)) var(--g-h) / 0.07);
+  box-shadow:
+    inset 0 1px 2px oklch(0.3 calc(0.05 * var(--g-c)) var(--g-h) / 0.12),
+    inset 0 0 0 1px oklch(0.4 calc(0.05 * var(--g-c)) var(--g-h) / 0.1);
+}
+.dark[data-glass] .field-sunken {
+  background: rgb(0 0 0 / 0.3);
+}
+.field-sunken:focus {
+  background: var(--card);
+  box-shadow:
+    inset 0 0 0 1px color-mix(in oklab, var(--primary) 45%, transparent),
+    0 0 0 4px color-mix(in oklab, var(--primary) 12%, transparent);
+}
+
+/* Botón redondo en relieve (cerrar de hojas). */
+.icon-raised {
+  background: linear-gradient(180deg, color-mix(in oklab, var(--card), #fff 6%), var(--card));
+  box-shadow:
+    inset 0 1px 0 color-mix(in oklab, #fff 75%, transparent),
+    0 0 0 1px color-mix(in oklab, var(--foreground) 7%, transparent),
+    0 1px 2px rgb(15 23 42 / 0.06);
+  transition: transform var(--dur-fast) var(--ease-spring);
+}
+.icon-raised:active {
+  transform: scale(0.92);
+}
+.dark .icon-raised {
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.07),
+    0 0 0 1px rgb(255 255 255 / 0.07);
+}
+[data-glass] .icon-raised {
+  background: linear-gradient(180deg, #fff, color-mix(in oklab, #fff 84%, transparent));
+  box-shadow:
+    inset 0 1px 0 #fff,
+    0 0 0 1px oklch(0.4 calc(0.05 * var(--g-c)) var(--g-h) / 0.13),
+    0 4px 10px -6px oklch(0.35 calc(0.05 * var(--g-c)) var(--g-h) / 0.35);
+}
+.dark[data-glass] .icon-raised {
+  background: oklch(0.24 calc(0.03 * var(--g-c)) var(--g-h));
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.09),
+    0 0 0 1px rgb(255 255 255 / 0.06),
+    0 4px 10px -6px rgb(0 0 0 / 0.75);
+}
+@media (prefers-reduced-motion: reduce) {
+  :is(.book-tile, .raised, .sec-chip, .chip, .icon-raised):active {
+    transform: none;
+  }
+}
+
+/* ── Hojas inferiores comunes (src/components/ui/bottom-sheet.tsx) ──────────
+   UN solo velo para todas (antes 30/35/40/45/50 %, y alguno con blur de
+   pantalla completa debajo de una hoja que ya desenfoca). Entra fundiendo SOLO
+   el color de fondo (no la opacidad: la hoja de dentro no debe transparentarse
+   ni romper el vidrio). La salida la anima useSheetExit. */
+/* Velo liso hasta arriba (nov. 2026): la franja de la hora se oscurece con él
+   porque la theme-color pasa al color de la barra oscurecido mientras la hoja
+   está abierta (themes.ts, dimStatusBarForSheet; ver «Barra de estado» en
+   CLAUDE.md). Antes el velo empezaba transparente arriba y llegaba a su tono en
+   44 px, y quedaba un degradado blanco bajo la isla. El color va en --scrim
+   (registrada para que se pueda animar: entrada aquí y salida en useSheetExit). */
+@property --scrim {
+  syntax: "<color>";
+  inherits: false;
+  initial-value: rgb(0 0 0 / 0);
+}
+@keyframes sheet-scrim-in {
+  from {
+    --scrim: rgb(0 0 0 / 0);
+  }
+}
+.sheet-scrim {
+  --scrim: rgb(0 0 0 / 0.35);
+  background-color: var(--scrim);
+  animation: sheet-scrim-in 220ms ease-out;
+}
+.dark .sheet-scrim {
+  --scrim: rgb(0 0 0 / 0.5);
+}
+@media (prefers-reduced-motion: reduce) {
+  .sheet-scrim {
+    animation: none;
+  }
+}
+/* Asa fina estilo iOS: 36 × 3 px, gris suave (la más delgada de las que había). */
+.sheet-grabber-bar {
+  width: 36px;
+  height: 3px;
+  border-radius: 9999px;
+  background: color-mix(in oklab, var(--foreground) 18%, transparent);
+}
+.dark .sheet-grabber-bar {
+  background: color-mix(in oklab, var(--foreground) 26%, transparent);
+}
+
+/* ── Títulos de página comunes (nov. 2026) ────────────────────────────────────
+   Antes el título en cursiva tenía 6 tamaños según la pantalla (1.75–2.5rem,
+   text-2xl/3xl) y cada página copiaba su cejilla y subtítulo. En @layer
+   components para que una utilidad (mb-1, mt-2…) los pueda ajustar. */
+@layer components {
+  .page-eyebrow {
+    display: block;
+    margin-bottom: 0.75rem;
+    font-size: var(--text-2xs);
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: var(--tracking-eyebrow-wide);
+    color: color-mix(in oklab, var(--muted-foreground) 60%, transparent);
+  }
+  /* Páginas de sección (Biblia, Comunidad, Logros, Guardados, Buscar…). */
+  .page-title {
+    font-family: "Fraunces", "Playfair Display", serif;
+    font-style: italic;
+    font-size: 2.5rem;
+    line-height: 1.1;
+    letter-spacing: -0.025em;
+    color: var(--foreground);
+    text-wrap: balance;
+  }
+  /* Títulos largos: saludo de Inicio, devocional, acceso. */
+  .page-title-sm {
+    font-family: "Fraunces", "Playfair Display", serif;
+    font-style: italic;
+    font-size: 1.9rem;
+    line-height: 1.15;
+    letter-spacing: -0.025em;
+    color: var(--foreground);
+    text-wrap: balance;
+  }
+  .page-subtitle {
+    margin-top: 0.375rem;
+    font-size: var(--text-footnote);
+    line-height: 1.4;
+    color: var(--muted-foreground);
+  }
+}
+
+/* ── Unificación del «vidrio lechoso» (nov. 2026) ────────────────────────────
+   `.glass-pill` (velo azul + filo + brillo) se usaba para todo: pestañas,
+   chips, opciones elegidas, botones de acción y avisos. Ahora cada cosa usa el
+   material del selector de libros:
+     · pestañas → <Segmented> (.seg-track/.seg-btn)
+     · chips que se encienden → .chip (aria-pressed; color --c, azul por defecto)
+     · opción elegida y botones secundarios → .raised (+ data-state="current")
+     · botones redondos/pequeños → .icon-raised
+     · avisos que NO se pulsan → .callout (plano, sin brillo ni sombra) */
+.chip {
+  --c: var(--primary);
+}
+.chip.chip-square {
+  border-radius: var(--radius-xl);
+}
+/* Cabecera del perfil de una persona: franja de color suave, del primario al
+   dorado. La mezcla va en oklch con el tono SUBIENDO (violeta y rosa, como un
+   amanecer; por el otro lado, en oscuro, salía verdosa);
+   en oklab/sRGB el azul y el ámbar se cruzaban en un gris sucio. Fija y sin
+   blur: no cuesta nada de pintar. La 1.ª declaración es el respaldo. */
+.profile-banner {
+  --pb-a: color-mix(in oklab, var(--primary) 40%, var(--card));
+  --pb-b: color-mix(in oklab, var(--gold) 46%, var(--card));
+  --pb-shine: color-mix(in oklab, #fff 50%, transparent);
+  background: var(--pb-a);
+  background:
+    radial-gradient(120% 140% at 10% 0%, var(--pb-shine), transparent 55%),
+    linear-gradient(115deg in oklch increasing hue, var(--pb-a) 15%, var(--pb-b));
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--foreground) 6%, transparent);
+}
+.dark .profile-banner {
+  --pb-a: color-mix(in oklab, var(--primary) 44%, var(--card));
+  --pb-b: color-mix(in oklab, var(--gold) 34%, var(--card));
+  --pb-shine: color-mix(in oklab, #fff 14%, transparent);
+}
+
+/* Acción principal (Aceptar, Enviar, Entrar, Ver pasaje, Reintentar…):
+   TINTADA, nunca un bloque sólido `bg-primary` (nov. 2026, el dueño no quiere
+   botones sólidos). Mismo material que el chip encendido —tinte del color,
+   filo de luz y una sombra del mismo tono—, un punto más marcada porque es
+   «la» acción. Color en `--c` (primario por defecto; p. ej. `--c: var(--success)`). */
+.btn-tint {
+  --c: var(--primary);
+  color: color-mix(in oklab, var(--c) 90%, var(--foreground));
+  background-color: color-mix(in oklab, var(--card), var(--c) 13%);
+  box-shadow:
+    inset 0 1px 0 color-mix(in oklab, #fff 60%, transparent),
+    0 0 0 1px color-mix(in oklab, var(--c) 42%, transparent),
+    0 4px 12px -6px color-mix(in oklab, var(--c) 50%, transparent);
+  transition:
+    background-color 0.2s,
+    scale 0.15s,
+    opacity 0.2s;
+}
+/* Variante de peligro (Eliminar…). Va aquí, sin capa, porque `.btn-tint`
+   fija `--c` y una utilidad `[--c:…]` (en @layer utilities) no le gana. */
+.btn-tint.btn-danger {
+  --c: var(--destructive);
+}
+.btn-tint:active:not(:disabled) {
+  scale: 0.97;
+  background-color: color-mix(in oklab, var(--card), var(--c) 20%);
+}
+.dark .btn-tint {
+  color: color-mix(in oklab, var(--c) 68%, var(--foreground));
+  background-color: color-mix(in oklab, var(--card), var(--c) 20%);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.07),
+    0 0 0 1px color-mix(in oklab, var(--c) 48%, transparent);
+}
+.dark .btn-tint:active:not(:disabled) {
+  background-color: color-mix(in oklab, var(--card), var(--c) 28%);
+}
+[data-glass] .btn-tint {
+  background-color: color-mix(in oklab, #fff, var(--c) 14%);
+  box-shadow:
+    inset 0 1px 0 color-mix(in oklab, #fff 85%, transparent),
+    0 0 0 1.5px color-mix(in oklab, var(--c) 48%, transparent),
+    0 5px 14px -6px color-mix(in oklab, var(--c) 50%, transparent);
+}
+.dark[data-glass] .btn-tint {
+  background-color: color-mix(
+    in oklab,
+    oklch(0.215 calc(0.03 * var(--g-c)) var(--g-h)),
+    var(--c) 22%
+  );
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.1),
+    0 0 0 1.5px color-mix(in oklab, var(--c) 50%, transparent);
+}
+
+.callout {
+  background: color-mix(in oklab, var(--primary) 7%, var(--card));
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--primary) 16%, transparent);
+}
+.dark .callout {
+  background: color-mix(in oklab, var(--primary) 9%, var(--card));
+}
+[data-glass] .callout {
+  background: color-mix(in oklab, #fff 62%, color-mix(in oklab, var(--primary) 12%, transparent));
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--primary) 22%, transparent);
+}
+.dark[data-glass] .callout {
+  background: color-mix(in oklab, oklch(0.22 calc(0.025 * var(--g-c)) var(--g-h)) 70%, transparent);
+}
+
+/* Música en el riel del lector (RailMusic.tsx): SIN tinte de la portada (nov.
+   2026, el dueño lo eligió: con portadas rojas/naranjas ensuciaba el vidrio).
+   Título de la canción con el mismo filo de luz que los íconos de la barra. */
+.rail-song {
+  color: var(--foreground);
+  text-shadow: 0 0.5px 0 rgb(255 255 255 / 0.6);
+}
+.dark .rail-song {
+  text-shadow: 0 1px 2px rgb(0 0 0 / 0.35);
+}
+.rail-cover {
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.rail-cover-art {
+  box-shadow: 0 0 0 0.5px color-mix(in oklab, var(--foreground) 14%, transparent);
+}
+
+/* ── Racha: semana en cadena, palomita y paloma de gracia (nov. 2026) ──────── */
+.streak-dot {
+  position: relative;
+  z-index: 1;
+  border-radius: 9999px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: var(--text-2xs);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: color-mix(in oklab, var(--muted-foreground) 70%, transparent);
+}
+.streak-dot.is-chain,
+.streak-dot.is-todayDone {
+  color: #fff;
+  background: linear-gradient(145deg, #fbbf24, var(--streak));
+  box-shadow: 0 3px 8px -3px color-mix(in oklab, var(--streak) 70%, transparent);
+}
+.streak-dot.is-todayDone {
+  box-shadow:
+    0 0 0 3px color-mix(in oklab, var(--streak) 22%, transparent),
+    0 4px 12px -3px var(--streak);
+}
+.streak-dot.is-today {
+  color: var(--streak);
+  background: var(--card);
+  box-shadow: inset 0 0 0 2px color-mix(in oklab, var(--streak) 70%, transparent);
+}
+/* El latido va en una capa propia que solo escala y se funde (compositor):
+   animar box-shadow repintaba el punto en CADA cuadro mientras se veía Inicio
+   (gasto continuo, y a tirones con «Ahorro de energía»). */
+.streak-dot.is-today::after {
+  content: "";
+  position: absolute;
+  inset: -5px;
+  border-radius: inherit;
+  /* Aro alrededor del punto (no un disco: el punto es opaco y crea su propio
+     contexto de apilamiento, el disco se pintaría sobre su fondo). */
+  border: 5px solid color-mix(in oklab, var(--streak) 22%, transparent);
+  pointer-events: none;
+  opacity: 0;
+  transform: scale(0.85);
+  animation: streak-pulse 2.2s ease-in-out infinite;
+}
+.streak-dot.is-covered {
+  background: var(--card);
+  border: 1.5px dashed color-mix(in oklab, var(--primary) 65%, transparent);
+}
+.streak-dot.is-rest {
+  color: var(--success);
+  background: var(--card);
+  border: 1.5px solid color-mix(in oklab, var(--border) 90%, transparent);
+}
+/* Etapas de «Tu camino» (CaminoIcon): mismos tonos en claro y en oscuro. */
+:root {
+  --cam-stroke: #3d6e5a;
+  --cam-leaf: #8fd3a4;
+  --cam-leaf-2: #4fae78;
+  --cam-trunk: #b98a5c;
+  --cam-soil: #c9a57e;
+  --cam-water: #5b9be6;
+  --cam-fruit: #f0a23a;
+}
+.dark {
+  --cam-stroke: #a9d9c0;
+  --cam-leaf: #3f9566;
+  --cam-leaf-2: #2b7350;
+  --cam-trunk: #9a724b;
+  --cam-soil: #7d6348;
+  --cam-water: #6fa9ee;
+}
+.streak-dot.is-old {
+  color: var(--primary);
+  background: color-mix(in oklab, var(--primary) 12%, transparent);
+}
+.streak-dot.is-missed {
+  opacity: 0.6;
+}
+.streak-dot.is-future {
+  opacity: 0.3;
+}
+/* Calendario de Constancia: mismo lenguaje que .streak-dot / .streak-link
+   (fuego para lo leído, rayas azules la gracia, borde verde el reposo), con el
+   número del día siempre visible. */
+.cal-day {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 9999px;
+  font-size: var(--text-2xs);
+  font-variant-numeric: tabular-nums;
+  color: color-mix(in oklab, var(--foreground) 62%, transparent);
+}
+.cal-day.is-read {
+  color: #fff;
+  font-weight: 600;
+  background: linear-gradient(145deg, #fbbf24, var(--streak));
+  box-shadow: 0 3px 8px -4px color-mix(in oklab, var(--streak) 70%, transparent);
+}
+.cal-day.is-grace {
+  color: var(--primary);
+  font-weight: 600;
+  background: var(--card);
+  border: 1.5px dashed color-mix(in oklab, var(--primary) 65%, transparent);
+}
+.cal-day.is-rest {
+  color: var(--success);
+  font-weight: 600;
+  background: var(--card);
+  border: 1.5px solid color-mix(in oklab, var(--success) 45%, transparent);
+}
+.cal-day.is-today {
+  color: var(--streak);
+  font-weight: 700;
+  box-shadow: inset 0 0 0 1.5px color-mix(in oklab, var(--streak) 70%, transparent);
+}
+.cal-day.is-future {
+  color: color-mix(in oklab, var(--foreground) 22%, transparent);
+}
+.cal-day.is-read.is-now {
+  box-shadow:
+    0 0 0 3px color-mix(in oklab, var(--streak) 22%, transparent),
+    0 4px 10px -4px var(--streak);
+}
+.cal-day.is-legend {
+  width: 10px;
+  height: 10px;
+  border-width: 1px;
+  box-shadow: none;
+}
+.cal-link {
+  position: absolute;
+  z-index: 0;
+  top: calc(50% - 10px);
+  height: 20px;
+  left: 50%;
+  width: 100%;
+  background: color-mix(in oklab, var(--streak) 18%, transparent);
+}
+.cal-link.is-dash {
+  background: repeating-linear-gradient(
+    90deg,
+    color-mix(in oklab, var(--primary) 20%, transparent) 0 6px,
+    transparent 6px 10px
+  );
+}
+.streak-link {
+  position: absolute;
+  left: 50%;
+  width: 100%;
+  z-index: 0;
+  background: color-mix(in oklab, var(--streak) 20%, transparent);
+}
+.streak-link.is-dash {
+  background: repeating-linear-gradient(
+    90deg,
+    color-mix(in oklab, var(--primary) 20%, transparent) 0 6px,
+    transparent 6px 10px
+  );
+}
+.streak-link.is-wait {
+  background: repeating-linear-gradient(
+    90deg,
+    color-mix(in oklab, var(--streak) 20%, transparent) 0 4px,
+    transparent 4px 9px
+  );
+}
+@keyframes streak-pulse {
+  0%,
+  100% {
+    opacity: 0;
+    transform: scale(0.85);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+.streak-check path {
+  stroke-dasharray: 24;
+  stroke-dashoffset: 0;
+}
+.streak-check.is-draw path {
+  animation: streak-check-draw 0.45s 0.1s cubic-bezier(0.65, 0, 0.35, 1) both;
+}
+@keyframes streak-check-draw {
+  from {
+    stroke-dashoffset: 24;
+  }
+}
+.streak-pop {
+  animation: streak-pop 0.45s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+@keyframes streak-pop {
+  from {
+    transform: scale(0.4);
+  }
+}
+.grace-token {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 9999px;
+  background: radial-gradient(
+    circle at 35% 30%,
+    var(--card),
+    color-mix(in oklab, var(--primary) 14%, var(--card))
+  );
+  box-shadow:
+    inset 0 0 0 1.5px color-mix(in oklab, var(--primary) 40%, transparent),
+    0 3px 10px -5px var(--primary);
+}
+.grace-token.is-empty {
+  background: transparent;
+  box-shadow: inset 0 0 0 1.5px color-mix(in oklab, var(--border) 90%, transparent);
+}
+.grace-fly {
+  animation: grace-fly 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+@keyframes grace-fly {
+  0% {
+    transform: translate(-36px, -28px) rotate(-18deg) scale(0.6);
+    opacity: 0;
+  }
+  60% {
+    opacity: 1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .streak-dot.is-today,
+  .streak-check.is-draw path,
+  .streak-pop,
+  .grace-fly {
+    animation: none;
+  }
+}
+
+/* ── Hoja de la celebración del día: «Vidrio iOS» (nov. 2026) ──────────────
+   Material grueso como las hojas de iOS: tinte del --card al 74–84 % +
+   desenfoque de 24 px detrás. El blur solo se recalcula mientras la hoja entra
+   (≈0,4 s): detrás no se mueve nada. Va en un portal a <body> (fuera de
+   .glass-surface, que convertía bg-card en un tinte SIN blur y dejaba leer los
+   comentarios a través, y fuera del contexto de apilamiento de la página, que
+   ponía la barra de pestañas encima). */
+.celebration-glass {
+  background: linear-gradient(
+    180deg,
+    color-mix(in oklab, var(--card) 84%, transparent),
+    color-mix(in oklab, var(--card) 74%, transparent)
+  );
+  -webkit-backdrop-filter: blur(24px) saturate(1.5);
+  backdrop-filter: blur(24px) saturate(1.5);
+  box-shadow:
+    0 1px 0 rgb(255 255 255 / 0.9) inset,
+    0 0 0 0.5px rgb(255 255 255 / 0.55) inset,
+    0 -2px 30px -12px rgb(20 30 50 / 0.35);
+}
+.dark .celebration-glass {
+  box-shadow:
+    0 1px 0 rgb(255 255 255 / 0.16) inset,
+    0 0 0 0.5px rgb(255 255 255 / 0.1) inset,
+    0 -2px 30px -10px rgb(0 0 0 / 0.6);
+}
+/* Velo más leve que el de las hojas normales: con el de siempre (35 %) el
+   vidrio de la hoja tomaba el gris del velo y se veía apagado. */
+.sheet-scrim.celebration-scrim {
+  --scrim: rgb(10 20 35 / 0.16);
+}
+/* En oscuro, el mismo tono que antes daban sus dos capas (fondo de 35 % y encima
+   el velo de 16 %), ahora en una sola: --scrim es también lo que lee la franja. */
+.dark .sheet-scrim.celebration-scrim {
+  --scrim: rgb(0 0 0 / 0.45);
+}
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .celebration-glass {
+    background: var(--card);
+  }
+}
+
+/* ── Bajo consumo / gama baja (src/lib/motion-budget.ts) ──────────────────────
+   html.low-fps: «Ahorro de energía» medido (~30 fps). html.low-end: Android de
+   gama baja. Se conserva la estética; solo se cambia lo que se dibuja a mano
+   (no acelerado) o lo más caro de pintar:
+     · Abrir el devocional: sin la tarjeta que crece (anima ancho/alto, no
+       acelerado); la página nueva sube y se funde (transform + opacity).
+     · Desenfoques más cortos (el coste crece con el radio): barra 7→4 px,
+       pastilla del lector 8→4, hoja de celebración 24→14.
+     · Sin adornos infinitos: la llama que respira, el latido de hoy, confeti. */
+html:is(.low-fps, .low-end) .vt-devo {
+  view-transition-name: none;
+}
+html:is(.low-fps, .low-end)::view-transition-new(root) {
+  animation: vt-rise var(--dur-base) var(--ease-soft) both;
+}
+html:is(.low-fps, .low-end)::view-transition-old(root) {
+  animation: vt-fade-out 180ms ease-out both;
+}
+@keyframes vt-rise {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+@keyframes vt-fade-out {
+  to {
+    opacity: 0;
+  }
+}
+html:is(.low-fps, .low-end) .celebration-glass {
+  -webkit-backdrop-filter: blur(14px) saturate(1.4);
+  backdrop-filter: blur(14px) saturate(1.4);
+}
+html:is(.low-fps, .low-end) [class*="celebFlame"],
+html:is(.low-fps, .low-end) .streak-dot.is-today::after {
+  animation: none;
+}
+html:is(.low-fps, .low-end) .celeb-confetti {
+  display: none;
+}
+
+/* ── Android de gama baja (html.low-end): vidrio LISO, sin desenfoque ────────
+   En GPUs baratas el backdrop-filter es lo más caro de pintar y se recalcula en
+   cada cuadro mientras se desplaza lo de detrás. Aquí las piezas de vidrio
+   quedan como un cristal liso casi opaco (mismo color, filo y sombra), así se
+   leen igual de bien. Solo gama baja: el iPhone en «Ahorro de energía»
+   (low-fps) conserva el vidrio con desenfoque corto (arriba). */
+html.low-end
+  :is(
+    .glassnav,
+    .reader-glass,
+    .verse-sheet,
+    .celebration-glass,
+    .tabs-glass,
+    .aurora-sticky,
+    [class*="backdrop-blur"]
+  ) {
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+html.low-end .glassnav {
+  --nav-fill: color-mix(in oklab, var(--card) 92%, transparent);
+}
+html.low-end :is(.reader-glass, .tabs-glass) {
+  background: color-mix(in oklab, var(--card) 94%, transparent);
+}
+html.low-end .verse-sheet,
+html.low-end .celebration-glass {
+  background: var(--card);
+}
+html.low-end[data-glass] .aurora-sticky.is-stuck {
+  background: color-mix(in oklab, var(--background) 94%, transparent);
+}
+/* Mini reproductor (cápsula oscura): más opaca sin el desenfoque. */
+html.low-end [class*="bg-neutral-900/60"] {
+  background-color: rgb(23 23 23 / 0.9);
+}
+
+/* ── Hojas en PC (dic. 2026) ──────────────────────────────────────────────────
+   Con mouse y pantalla ancha (DESK_SHEET_MQ en sheet-physics.ts) una hoja
+   (`BottomSheet`) es una VENTANA centrada: esquinas redondeadas abajo también,
+   sin asa (no se arrastra) y entrando con un fundido; sale con el suyo
+   (useSheetExit). En el teléfono nada cambia. Fuera de @layer: gana a las
+   utilidades de cada hoja (rounded-t-3xl, max-h-[90dvh]…). */
+@media (min-width: 1024px) and (hover: hover) and (pointer: fine) {
+  .sheet-scrim.sheet-desk {
+    align-items: center;
+    padding: 2rem;
+  }
+  .sheet-scrim.sheet-desk > [role="dialog"] {
+    max-width: 560px;
+    max-height: min(86dvh, 900px);
+    border-radius: 24px;
+    border: 1px solid color-mix(in oklab, var(--foreground) 10%, transparent);
+    box-shadow:
+      0 1px 0 color-mix(in oklab, var(--card) 72%, transparent) inset,
+      0 30px 80px -20px rgb(0 0 0 / 0.35);
+    padding-bottom: 0.25rem;
+    animation: sheet-desk-in 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .sheet-scrim.sheet-desk > [role="dialog"] > .sheet-grabber {
+    visibility: hidden;
+    height: 0.75rem;
+    padding: 0;
+  }
+}
+@keyframes sheet-desk-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Paneles del lector sin velo (acciones del versículo, lectura paralela): en
+   tableta y PC flotan como tarjeta sobre la columna de lectura, separados del
+   borde, en vez de ir de lado a lado de la pantalla. */
+@media (min-width: 768px) {
+  .verse-sheet.verse-float {
+    bottom: 1rem;
+    border-radius: 28px;
+    border: 1px solid color-mix(in oklab, var(--foreground) 12%, transparent);
+    box-shadow:
+      0 1px 0 color-mix(in oklab, var(--card) 72%, transparent) inset,
+      0 24px 60px -18px rgb(0 0 0 / 0.35);
+  }
+}
+
+/* Editor de notas a pantalla completa: en tableta/PC el texto y las barras
+   se quedan en una columna de lectura (~720 px) centrada. */
+@media (min-width: 768px) {
+  .note-col {
+    padding-inline: max(1.25rem, calc((100% - 720px) / 2));
+  }
+}
+
+/* Con mouse: lo que se pulsa muestra la mano (Tailwind v4 dejó los botones
+   con el cursor por defecto) y las barras de desplazamiento son finas y del
+   color del tema, en vez de las grises del sistema. */
+@media (hover: hover) and (pointer: fine) {
+  button:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]),
+  [role="tab"],
+  [role="switch"],
+  [role="option"],
+  [role="menuitem"],
+  summary,
+  label[for],
+  select {
+    cursor: pointer;
+  }
+  html {
+    scrollbar-gutter: stable;
+  }
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: color-mix(in oklab, var(--foreground) 22%, transparent) transparent;
+  }
+}
+
+/* ── Panel de estudio ACOPLADO (PC ancho, src/lib/study-dock.ts) ──────────
+   Explorar, Comparar y Referencias se acoplan a la derecha en vez de tapar el
+   texto: sin velo, el texto sigue vivo y la lectura se corre a la izquierda
+   (`.app-main`, y las piezas fijas del lector con `.dock-shift`). Lo decide JS
+   (`data-docked` en la capa, `data-study-dock` en <html>): aquí solo la forma.
+   `!important` donde el JS de la hoja pone estilos en línea (alto congelado,
+   transform de las dos alturas de Explorar). */
+:root {
+  --dock-w: 400px;
+}
+@media (min-width: 1536px) {
+  :root {
+    --dock-w: 440px;
+  }
+}
+html[data-study-dock] .app-main {
+  padding-right: var(--dock-w);
+}
+html[data-study-dock] .dock-shift {
+  right: var(--dock-w);
+}
+[data-docked] {
+  inset: 0 0 0 auto !important;
+  width: var(--dock-w);
+  padding: 0 !important;
+  display: flex;
+  align-items: stretch;
+  justify-content: stretch;
+  pointer-events: none;
+  background: none !important;
+  animation: none !important;
+}
+[data-docked] > .sheet-scrim {
+  display: none;
+}
+[data-docked] > [data-dock-panel] {
+  pointer-events: auto;
+  flex: 1 1 auto;
+  width: 100% !important;
+  max-width: none !important;
+  height: 100% !important;
+  max-height: none !important;
+  border-radius: 0 !important;
+  transform: none !important;
+  touch-action: auto !important;
+  border-left: 1px solid color-mix(in oklab, var(--foreground) 10%, transparent);
+  box-shadow: -24px 0 48px -36px rgb(0 0 0 / 0.35);
+  padding-top: 0.75rem;
+  animation: dock-in 0.24s cubic-bezier(0.16, 1, 0.3, 1);
+}
+[data-docked] [data-grabber],
+[data-docked] .sheet-grabber {
+  display: none !important;
+}
+/* Cuerpo con alto fijado en línea (Comparar): acoplado llena el panel. */
+[data-docked] [data-dock-body] {
+  height: auto !important;
+}
+@keyframes dock-in {
+  from {
+    opacity: 0;
+    translate: 28px 0;
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-docked] > [data-dock-panel] {
+    animation: none;
+  }
+}
+
+/* Con mouse, lo que se pulsa (`.press`: tarjetas, fichas) se levanta 1 px al
+   pasar por encima: la señal de «esto se abre» que en el teléfono da el
+   toque. Solo transform (sin filter: rompería el vidrio de dentro). */
+@media (hover: hover) and (pointer: fine) {
+  .press:hover {
+    transform: translateY(-1px);
+  }
+  .press:active {
+    transform: scale(0.955);
+  }
+}
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: reduce) {
+  .press:hover {
+    transform: none;
+  }
+}
+
+/* ── Devocional (dic. 2026): prosa larga, más aire entre párrafos que una
+   nota, y el bloque que se ESCUCHA resaltado (sin mover el texto: sombra). */
+.devo-body.note-content p {
+  margin-bottom: 0.9em;
+}
+.devo-body > *,
+.devo-block {
+  border-radius: 10px;
+  transition:
+    background-color 0.25s ease,
+    box-shadow 0.25s ease;
+}
+.devo-speaking {
+  background-color: color-mix(in oklab, var(--primary) 10%, transparent);
+  box-shadow: 0 0 0 6px color-mix(in oklab, var(--primary) 10%, transparent);
+}

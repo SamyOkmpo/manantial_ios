@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover"
+    />
+    <title>Sin conexión · Manantial</title>
+    <meta name="theme-color" content="#0c4a6e" />
+    <style>
+      :root {
+        color-scheme: light dark;
+        --bg: #f0f9ff;
+        --fg: #0c4a6e;
+        --muted: #5b7c93;
+        --card: #ffffff;
+        --accent: #0c4a6e;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #0b1620;
+          --fg: #e6f3fb;
+          --muted: #90a9bb;
+          --card: #14232f;
+          --accent: #38bdf8;
+        }
+      }
+      * {
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        margin: 0;
+        height: 100%;
+      }
+      body {
+        background: var(--bg);
+        color: var(--fg);
+        font-family:
+          ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: calc(env(safe-area-inset-top) + 24px) 24px
+          calc(env(safe-area-inset-bottom) + 24px);
+        text-align: center;
+      }
+      main {
+        max-width: 22rem;
+      }
+      .mark {
+        font-size: 3rem;
+        line-height: 1;
+        margin-bottom: 1rem;
+      }
+      h1 {
+        font-size: 1.4rem;
+        margin: 0 0 0.5rem;
+        font-weight: 700;
+      }
+      p {
+        margin: 0 0 1.5rem;
+        color: var(--muted);
+        font-size: 0.95rem;
+        line-height: 1.5;
+      }
+      button {
+        appearance: none;
+        border: 0;
+        border-radius: 9999px;
+        background: var(--accent);
+        color: #fff;
+        font-size: 1rem;
+        font-weight: 600;
+        padding: 0.75rem 1.75rem;
+        cursor: pointer;
+      }
+      button:disabled {
+        opacity: 0.6;
+        cursor: default;
+      }
+      .status {
+        margin-top: 1rem;
+        font-size: 0.8rem;
+        color: var(--muted);
+        min-height: 1.2em;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <div class="mark" aria-hidden="true">💧</div>
+      <h1>Sin conexión</h1>
+      <p>
+        No hay conexión a internet ahora mismo. Los capítulos que ya descargaste
+        siguen disponibles; esta página en concreto necesita conexión para
+        cargarse la primera vez.
+      </p>
+      <button id="retry" type="button">Reintentar</button>
+      <div class="status" id="status"></div>
+    </main>
+    <script>
+      var statusEl = document.getElementById("status");
+      var retryEl = document.getElementById("retry");
+      function retry() {
+        retryEl.disabled = true;
+        statusEl.textContent = "Reintentando…";
+        // Recarga la URL real que el usuario intentaba abrir.
+        location.reload();
+      }
+      retryEl.addEventListener("click", retry);
+      // Al VOLVER la conexión (evento de transición), recarga automáticamente.
+      // Deliberadamente NO se hace un auto-reload al cargar mirando
+      // navigator.onLine: esa señal no es fiable (iOS, y algunos navegadores la
+      // dejan en true sin red real) y provocaría un bucle recarga→offline→recarga.
+      window.addEventListener("online", function () {
+        statusEl.textContent = "Conexión recuperada, cargando…";
+        retry();
+      });
+    </script>
+  </body>
+</html>

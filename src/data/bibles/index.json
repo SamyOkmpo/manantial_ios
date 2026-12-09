@@ -1,0 +1,530 @@
+[
+  {
+    "order": 1,
+    "name": "Génesis",
+    "abbr": "Gn",
+    "slug": "genesis",
+    "testament": "ot",
+    "chapters": 50
+  },
+  {
+    "order": 2,
+    "name": "Éxodo",
+    "abbr": "Ex",
+    "slug": "exodo",
+    "testament": "ot",
+    "chapters": 40
+  },
+  {
+    "order": 3,
+    "name": "Levítico",
+    "abbr": "Lv",
+    "slug": "levitico",
+    "testament": "ot",
+    "chapters": 27
+  },
+  {
+    "order": 4,
+    "name": "Números",
+    "abbr": "Nm",
+    "slug": "numeros",
+    "testament": "ot",
+    "chapters": 36
+  },
+  {
+    "order": 5,
+    "name": "Deuteronomio",
+    "abbr": "Dt",
+    "slug": "deuteronomio",
+    "testament": "ot",
+    "chapters": 34
+  },
+  {
+    "order": 6,
+    "name": "Josué",
+    "abbr": "Jos",
+    "slug": "josue",
+    "testament": "ot",
+    "chapters": 24
+  },
+  {
+    "order": 7,
+    "name": "Jueces",
+    "abbr": "Jue",
+    "slug": "jueces",
+    "testament": "ot",
+    "chapters": 21
+  },
+  {
+    "order": 8,
+    "name": "Rut",
+    "abbr": "Rt",
+    "slug": "rut",
+    "testament": "ot",
+    "chapters": 4
+  },
+  {
+    "order": 9,
+    "name": "1 Samuel",
+    "abbr": "1S",
+    "slug": "1-samuel",
+    "testament": "ot",
+    "chapters": 31
+  },
+  {
+    "order": 10,
+    "name": "2 Samuel",
+    "abbr": "2S",
+    "slug": "2-samuel",
+    "testament": "ot",
+    "chapters": 24
+  },
+  {
+    "order": 11,
+    "name": "1 Reyes",
+    "abbr": "1R",
+    "slug": "1-reyes",
+    "testament": "ot",
+    "chapters": 22
+  },
+  {
+    "order": 12,
+    "name": "2 Reyes",
+    "abbr": "2R",
+    "slug": "2-reyes",
+    "testament": "ot",
+    "chapters": 25
+  },
+  {
+    "order": 13,
+    "name": "1 Crónicas",
+    "abbr": "1Cr",
+    "slug": "1-cronicas",
+    "testament": "ot",
+    "chapters": 29
+  },
+  {
+    "order": 14,
+    "name": "2 Crónicas",
+    "abbr": "2Cr",
+    "slug": "2-cronicas",
+    "testament": "ot",
+    "chapters": 36
+  },
+  {
+    "order": 15,
+    "name": "Esdras",
+    "abbr": "Esd",
+    "slug": "esdras",
+    "testament": "ot",
+    "chapters": 10
+  },
+  {
+    "order": 16,
+    "name": "Nehemías",
+    "abbr": "Neh",
+    "slug": "nehemias",
+    "testament": "ot",
+    "chapters": 13
+  },
+  {
+    "order": 17,
+    "name": "Ester",
+    "abbr": "Est",
+    "slug": "ester",
+    "testament": "ot",
+    "chapters": 10
+  },
+  {
+    "order": 18,
+    "name": "Job",
+    "abbr": "Job",
+    "slug": "job",
+    "testament": "ot",
+    "chapters": 42
+  },
+  {
+    "order": 19,
+    "name": "Salmos",
+    "abbr": "Sal",
+    "slug": "salmos",
+    "testament": "ot",
+    "chapters": 150
+  },
+  {
+    "order": 20,
+    "name": "Proverbios",
+    "abbr": "Pr",
+    "slug": "proverbios",
+    "testament": "ot",
+    "chapters": 31
+  },
+  {
+    "order": 21,
+    "name": "Eclesiastés",
+    "abbr": "Ec",
+    "slug": "eclesiastes",
+    "testament": "ot",
+    "chapters": 12
+  },
+  {
+    "order": 22,
+    "name": "Cantares",
+    "abbr": "Cnt",
+    "slug": "cantares",
+    "testament": "ot",
+    "chapters": 8
+  },
+  {
+    "order": 23,
+    "name": "Isaías",
+    "abbr": "Is",
+    "slug": "isaias",
+    "testament": "ot",
+    "chapters": 66
+  },
+  {
+    "order": 24,
+    "name": "Jeremías",
+    "abbr": "Jer",
+    "slug": "jeremias",
+    "testament": "ot",
+    "chapters": 52
+  },
+  {
+    "order": 25,
+    "name": "Lamentaciones",
+    "abbr": "Lm",
+    "slug": "lamentaciones",
+    "testament": "ot",
+    "chapters": 5
+  },
+  {
+    "order": 26,
+    "name": "Ezequiel",
+    "abbr": "Ez",
+    "slug": "ezequiel",
+    "testament": "ot",
+    "chapters": 48
+  },
+  {
+    "order": 27,
+    "name": "Daniel",
+    "abbr": "Dn",
+    "slug": "daniel",
+    "testament": "ot",
+    "chapters": 12
+  },
+  {
+    "order": 28,
+    "name": "Oseas",
+    "abbr": "Os",
+    "slug": "oseas",
+    "testament": "ot",
+    "chapters": 14
+  },
+  {
+    "order": 29,
+    "name": "Joel",
+    "abbr": "Jl",
+    "slug": "joel",
+    "testament": "ot",
+    "chapters": 3
+  },
+  {
+    "order": 30,
+    "name": "Amós",
+    "abbr": "Am",
+    "slug": "amos",
+    "testament": "ot",
+    "chapters": 9
+  },
+  {
+    "order": 31,
+    "name": "Abdías",
+    "abbr": "Abd",
+    "slug": "abdias",
+    "testament": "ot",
+    "chapters": 1
+  },
+  {
+    "order": 32,
+    "name": "Jonás",
+    "abbr": "Jon",
+    "slug": "jonas",
+    "testament": "ot",
+    "chapters": 4
+  },
+  {
+    "order": 33,
+    "name": "Miqueas",
+    "abbr": "Mi",
+    "slug": "miqueas",
+    "testament": "ot",
+    "chapters": 7
+  },
+  {
+    "order": 34,
+    "name": "Nahúm",
+    "abbr": "Nah",
+    "slug": "nahum",
+    "testament": "ot",
+    "chapters": 3
+  },
+  {
+    "order": 35,
+    "name": "Habacuc",
+    "abbr": "Hab",
+    "slug": "habacuc",
+    "testament": "ot",
+    "chapters": 3
+  },
+  {
+    "order": 36,
+    "name": "Sofonías",
+    "abbr": "Sof",
+    "slug": "sofonias",
+    "testament": "ot",
+    "chapters": 3
+  },
+  {
+    "order": 37,
+    "name": "Hageo",
+    "abbr": "Hag",
+    "slug": "hageo",
+    "testament": "ot",
+    "chapters": 2
+  },
+  {
+    "order": 38,
+    "name": "Zacarías",
+    "abbr": "Zac",
+    "slug": "zacarias",
+    "testament": "ot",
+    "chapters": 14
+  },
+  {
+    "order": 39,
+    "name": "Malaquías",
+    "abbr": "Mal",
+    "slug": "malaquias",
+    "testament": "ot",
+    "chapters": 4
+  },
+  {
+    "order": 40,
+    "name": "Mateo",
+    "abbr": "Mt",
+    "slug": "mateo",
+    "testament": "nt",
+    "chapters": 28
+  },
+  {
+    "order": 41,
+    "name": "Marcos",
+    "abbr": "Mr",
+    "slug": "marcos",
+    "testament": "nt",
+    "chapters": 16
+  },
+  {
+    "order": 42,
+    "name": "Lucas",
+    "abbr": "Lc",
+    "slug": "lucas",
+    "testament": "nt",
+    "chapters": 24
+  },
+  {
+    "order": 43,
+    "name": "Juan",
+    "abbr": "Jn",
+    "slug": "juan",
+    "testament": "nt",
+    "chapters": 21
+  },
+  {
+    "order": 44,
+    "name": "Hechos",
+    "abbr": "Hch",
+    "slug": "hechos",
+    "testament": "nt",
+    "chapters": 28
+  },
+  {
+    "order": 45,
+    "name": "Romanos",
+    "abbr": "Ro",
+    "slug": "romanos",
+    "testament": "nt",
+    "chapters": 16
+  },
+  {
+    "order": 46,
+    "name": "1 Corintios",
+    "abbr": "1Co",
+    "slug": "1-corintios",
+    "testament": "nt",
+    "chapters": 16
+  },
+  {
+    "order": 47,
+    "name": "2 Corintios",
+    "abbr": "2Co",
+    "slug": "2-corintios",
+    "testament": "nt",
+    "chapters": 13
+  },
+  {
+    "order": 48,
+    "name": "Gálatas",
+    "abbr": "Gá",
+    "slug": "galatas",
+    "testament": "nt",
+    "chapters": 6
+  },
+  {
+    "order": 49,
+    "name": "Efesios",
+    "abbr": "Ef",
+    "slug": "efesios",
+    "testament": "nt",
+    "chapters": 6
+  },
+  {
+    "order": 50,
+    "name": "Filipenses",
+    "abbr": "Fil",
+    "slug": "filipenses",
+    "testament": "nt",
+    "chapters": 4
+  },
+  {
+    "order": 51,
+    "name": "Colosenses",
+    "abbr": "Col",
+    "slug": "colosenses",
+    "testament": "nt",
+    "chapters": 4
+  },
+  {
+    "order": 52,
+    "name": "1 Tesalonicenses",
+    "abbr": "1Ts",
+    "slug": "1-tesalonicenses",
+    "testament": "nt",
+    "chapters": 5
+  },
+  {
+    "order": 53,
+    "name": "2 Tesalonicenses",
+    "abbr": "2Ts",
+    "slug": "2-tesalonicenses",
+    "testament": "nt",
+    "chapters": 3
+  },
+  {
+    "order": 54,
+    "name": "1 Timoteo",
+    "abbr": "1Ti",
+    "slug": "1-timoteo",
+    "testament": "nt",
+    "chapters": 6
+  },
+  {
+    "order": 55,
+    "name": "2 Timoteo",
+    "abbr": "2Ti",
+    "slug": "2-timoteo",
+    "testament": "nt",
+    "chapters": 4
+  },
+  {
+    "order": 56,
+    "name": "Tito",
+    "abbr": "Tit",
+    "slug": "tito",
+    "testament": "nt",
+    "chapters": 3
+  },
+  {
+    "order": 57,
+    "name": "Filemón",
+    "abbr": "Flm",
+    "slug": "filemon",
+    "testament": "nt",
+    "chapters": 1
+  },
+  {
+    "order": 58,
+    "name": "Hebreos",
+    "abbr": "He",
+    "slug": "hebreos",
+    "testament": "nt",
+    "chapters": 13
+  },
+  {
+    "order": 59,
+    "name": "Santiago",
+    "abbr": "Stg",
+    "slug": "santiago",
+    "testament": "nt",
+    "chapters": 5
+  },
+  {
+    "order": 60,
+    "name": "1 Pedro",
+    "abbr": "1P",
+    "slug": "1-pedro",
+    "testament": "nt",
+    "chapters": 5
+  },
+  {
+    "order": 61,
+    "name": "2 Pedro",
+    "abbr": "2P",
+    "slug": "2-pedro",
+    "testament": "nt",
+    "chapters": 3
+  },
+  {
+    "order": 62,
+    "name": "1 Juan",
+    "abbr": "1Jn",
+    "slug": "1-juan",
+    "testament": "nt",
+    "chapters": 5
+  },
+  {
+    "order": 63,
+    "name": "2 Juan",
+    "abbr": "2Jn",
+    "slug": "2-juan",
+    "testament": "nt",
+    "chapters": 1
+  },
+  {
+    "order": 64,
+    "name": "3 Juan",
+    "abbr": "3Jn",
+    "slug": "3-juan",
+    "testament": "nt",
+    "chapters": 1
+  },
+  {
+    "order": 65,
+    "name": "Judas",
+    "abbr": "Jud",
+    "slug": "judas",
+    "testament": "nt",
+    "chapters": 1
+  },
+  {
+    "order": 66,
+    "name": "Apocalipsis",
+    "abbr": "Ap",
+    "slug": "apocalipsis",
+    "testament": "nt",
+    "chapters": 22
+  }
+]

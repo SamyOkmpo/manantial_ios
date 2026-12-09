@@ -1,0 +1,33 @@
+name: Supabase migrations
+
+# App deploys are handled by the Vercel Git integration; this workflow only
+# applies database migrations when main is updated.
+on:
+  push:
+    branches: [main]
+  # Para volver a lanzarlo a mano (Actions → Supabase migrations → Run).
+  workflow_dispatch:
+
+jobs:
+  migrate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: supabase/setup-cli@v1
+        with:
+          version: latest
+
+      # GitHub runners have no IPv6 and Supabase's direct DB address is
+      # IPv6-only; linking first makes db push use the IPv4 pooler connection.
+      - run: supabase link --project-ref zulweojxanzsunyeljfd
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+          SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
+
+      # --yes: desde nov. 2026 el CLI pide confirmar antes de tocar producción
+      # y, sin terminal, no aplicaba nada y fallaba («Confirmation required»).
+      - run: supabase db push --linked --yes
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+          SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
