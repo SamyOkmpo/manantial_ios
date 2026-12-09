@@ -18,6 +18,7 @@ import {
   Flag,
 } from "lucide-react";
 import { ReportSheet } from "@/components/community/ModerationSheets";
+import { rateLimitMessage } from "@/lib/rate-limit-message";
 import { Segmented } from "@/components/ui/segmented";
 import { ShareStudySheet, type StudyCard } from "@/components/ShareStudySheet";
 import { getVersion, parseReference, type BibleVersionId } from "@/lib/bible";
@@ -376,7 +377,9 @@ export function VerseExploreSheet({
             <div className="py-12 text-center space-y-2">
               <p className="text-sm text-destructive font-medium">No se pudo generar el análisis</p>
               <p className="text-xs text-muted-foreground">
-                {(query.error as Error)?.message ?? "Error desconocido"}
+                {rateLimitMessage(query.error) ??
+                  (query.error as Error)?.message ??
+                  "Error desconocido"}
               </p>
               <button
                 onClick={() => query.refetch()}

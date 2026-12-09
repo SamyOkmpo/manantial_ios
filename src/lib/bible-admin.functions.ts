@@ -3,6 +3,7 @@ import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
 import { API_BIBLE_BOOK_IDS, BOOKS_BY_SLUG, VERSIONS } from "@/lib/bible";
+import { noInput } from "@/lib/no-input";
 
 async function requireAdmin(supabase: any, userId: string) {
   const { data } = await supabase.from("profiles").select("role").eq("id", userId).single();
@@ -47,6 +48,7 @@ export const saveBibleVersionsConfig = createServerFn({ method: "POST" })
 
 export const listAdminUsers = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
+  .inputValidator(noInput)
   .handler(async ({ context }) => {
     const { supabase, userId } = context;
     await requireAdmin(supabase, userId);

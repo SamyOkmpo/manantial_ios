@@ -64,6 +64,24 @@ referencia a Lovable que encuentres es un resto histórico y puede limpiarse.
   `window.location.origin` (en la app es `capacitor://localhost`). Requiere
   `app.manantial.biblia://**` en Supabase → Authentication → URL
   Configuration → Redirect URLs.
+- **YouTube en la app** (dic. 2026): WKWebView no manda Referer desde
+  `capacitor://localhost` y YouTube daba el error 150/152/153. En la app el
+  reproductor va en la página PUENTE `/yt-embed` de la web (https,
+  `src/lib/yt-embed-page.ts`, ruta en `src/server.ts`) metida en un iframe y
+  manejada por postMessage (`src/lib/yt-bridge.ts`, imita la IFrame API que usa
+  `GlobalMusicPlayer`; solo obedece a `capacitor://localhost`/`ionic://localhost`).
+  Tiene que estar DESPLEGADA en producción. Método nuevo del reproductor →
+  añadirlo a los dos archivos (lista `METHODS` del puente).
+- **Límites de uso** (dic. 2026, migración `20261209140000_rate_limits.sql`,
+  `src/lib/rate-limit.server.ts`): contador en Supabase (`rate_limit_hit`,
+  solo `service_role`), no en memoria (Vercel). Solo cuenta lo que va a
+  API.Bible o a Gemini (la caché no): capítulos 60 / búsquedas 30 cada 10 min
+  y listas 20/h por IP (con el tope, el capítulo sale de la copia guardada si
+  la hay); Explorar 30 análisis nuevos al día por cuenta, 10 por invitado y 80
+  por IP. Si Supabase falla, deja pasar. Responde 429 con un Error que empieza
+  por `[límite]`; la interfaz lo muestra con `rateLimitMessage`
+  (`src/lib/rate-limit-message.ts`). Funciones del servidor sin datos →
+  `.inputValidator(noInput)` (`src/lib/no-input.ts`).
 - **CORS para la app** (`src/server.ts`): solo `capacitor://localhost` /
   `ionic://localhost` (nunca `*`). El cliente de TanStack manda
   `x-tsr-serverFn` y LEE `x-tss-serialized`/`x-tss-raw`: si se quitan de

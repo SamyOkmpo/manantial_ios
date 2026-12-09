@@ -146,6 +146,7 @@ import {
 } from "@/lib/highlight-style";
 import { HAPTIC_SWITCH_ID, haptic } from "@/lib/haptics";
 import { toastIcon } from "@/lib/toast-icon";
+import { rateLimitMessage } from "@/lib/rate-limit-message";
 import { Heart as ToastHeart, Copy as ToastCopy, CloudOff as ToastCloudOff } from "lucide-react";
 
 // Paneles que solo aparecen al abrirlos: se cargan bajo demanda (el editor de
@@ -2626,7 +2627,7 @@ function ChapterPage() {
                     No se pudo cargar el capítulo
                   </p>
                   <p className="mt-1.5 text-footnote leading-relaxed text-muted-foreground">
-                    Revisa tu conexión e inténtalo de nuevo.
+                    {rateLimitMessage(chQ.error) ?? "Revisa tu conexión e inténtalo de nuevo."}
                   </p>
                   <button
                     type="button"

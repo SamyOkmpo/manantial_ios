@@ -309,6 +309,11 @@ async function route(request: Request, env: unknown, ctx: unknown): Promise<Resp
   const url = new URL(request.url);
   if (url.pathname === "/api/manifest") return handleManifest();
   if (url.pathname === "/api/icon") return handleIcon(request);
+  if (url.pathname === "/yt-embed") {
+    // Puente de YouTube para la app de iPhone (ver src/lib/yt-embed-page.ts).
+    const { handleYoutubeEmbed } = await import("./lib/yt-embed-page");
+    return handleYoutubeEmbed();
+  }
   if (url.pathname === "/api/yt-titles") {
     const { handleYoutubeTitles } = await import("./lib/yt-titles");
     return handleYoutubeTitles(request);
