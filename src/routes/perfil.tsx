@@ -58,6 +58,7 @@ import { updateDisplayName } from "@/lib/bible.functions";
 import { useBibleVersionsConfig } from "@/hooks/useBibleVersionsConfig";
 import { NotificationSettings } from "@/components/NotificationSettings";
 import { HapticsSetting } from "@/components/HapticsSetting";
+import { useIsNativeApp } from "@/hooks/useIsNativeApp";
 import { VersionDownloadButton, OfflineExtras } from "@/components/OfflineDownloads";
 import { InstallAppEntry } from "@/components/InstallPrompt";
 import { useUnseenAchievements } from "@/hooks/useUnseenAchievements";
@@ -582,6 +583,9 @@ function CustomPalettePicker() {
 /** Avisos: UNA fila que abre recordatorio, aviso de racha y vibración juntos. */
 function AlertsGroup({ float }: { float: string }) {
   const [open, setOpen] = useState(false);
+  // App nativa: aún sin notificaciones (APNs pendiente, docs/PUSH-IOS-APNS.md).
+  // El Web Push no existe en el WebView y su aviso pedía instalar la PWA.
+  const native = useIsNativeApp();
   // «Ver cómo instalar» (dentro de la hoja, sin soporte de push) despliega los
   // pasos en Manantial → Poner en pantalla de inicio: cerrar la hoja, si no
   // los tapaba.
@@ -595,13 +599,17 @@ function AlertsGroup({ float }: { float: string }) {
       <Row
         icon={Bell}
         color={TONE.red}
-        label="Notificaciones y vibración"
-        sub="Versículo del día, aviso de racha y vibración"
+        label={native ? "Vibración" : "Notificaciones y vibración"}
+        sub={
+          native
+            ? "Toques al elegir versículos y acciones"
+            : "Versículo del día, aviso de racha y vibración"
+        }
         onClick={() => setOpen(true)}
       />
       {open && (
         <SettingsSheet title="Avisos" onClose={() => setOpen(false)}>
-          <NotificationSettings />
+          {!native && <NotificationSettings />}
           <HapticsSetting />
         </SettingsSheet>
       )}

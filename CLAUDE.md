@@ -64,6 +64,21 @@ referencia a Lovable que encuentres es un resto histórico y puede limpiarse.
   `window.location.origin` (en la app es `capacitor://localhost`). Requiere
   `app.manantial.biblia://**` en Supabase → Authentication → URL
   Configuration → Redirect URLs.
+- **CORS para la app** (`src/server.ts`): solo `capacitor://localhost` /
+  `ionic://localhost` (nunca `*`). El cliente de TanStack manda
+  `x-tsr-serverFn` y LEE `x-tss-serialized`/`x-tss-raw`: si se quitan de
+  Allow/Expose-Headers, ninguna función del servidor responde en la app.
+  Tiene que estar DESPLEGADO en la web de producción.
+- **Solo en la app** (`src/lib/native-ui.ts`, `html[data-native]`,
+  `useIsNativeApp`): enlaces externos en el navegador interno, enlaces a la
+  web propia abiertos dentro de la app, renovación de sesión parada en
+  segundo plano, sin avisos push (hasta APNs, `docs/PUSH-IOS-APNS.md`) ni
+  textos de «instalar/navegador». El interruptor háptico oculto va apagado
+  (vibra `@capacitor/haptics`; si no, vibraba dos veces).
+- App Store: `PrivacyInfo.xcprivacy` (en el target), solo iPhone y vertical,
+  textos de cámara/fotos en `Info.plist`. Icono y splash salen del logo de
+  `/api/icon` (fondo azul `#011835`, igual en `LaunchScreen.storyboard` y
+  `SplashScreen.backgroundColor`).
 
 ## PWA / Service worker
 

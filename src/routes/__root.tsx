@@ -18,6 +18,7 @@ import { readSsrPrefs } from "@/lib/prefs-cookie";
 import { MusicPlayerProvider } from "@/components/music-player-context";
 import { isNativeApp, isNativeIOS } from "@/lib/native";
 import { AUTH_LINK_EVENT, closeSystemBrowser, deepLinkToPath, isAuthPath } from "@/lib/native-auth";
+import { installNativeUi } from "@/lib/native-ui";
 import { useIsDark } from "@/hooks/useIsDark";
 import { supabase } from "@/integrations/supabase/client";
 import { registerPwa } from "@/lib/pwa-register";
@@ -375,6 +376,13 @@ let launchUrlHandled = false;
 function NativeAppBridge() {
   const router = useRouter();
   const isDark = useIsDark();
+
+  // Comportamiento de app: enlaces externos dentro de la app, ganchos de CSS
+  // (html[data-native]) y sesión al pasar a segundo plano. Ver native-ui.ts.
+  useEffect(() => {
+    if (!isNativeApp()) return;
+    return installNativeUi((path) => router.history.push(path));
+  }, [router]);
 
   useEffect(() => {
     if (!isNativeApp()) return;
