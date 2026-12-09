@@ -150,6 +150,18 @@ function modelList(envValue: string | undefined, fallback: string[]): string[] {
   return list && list.length > 0 ? list : fallback;
 }
 
+/** Filtros de seguridad EXPLÍCITOS de Gemini (dic. 2026, revisión de la App
+ *  Store): bloquea acoso, odio y contenido sexual de nivel medio o más. Lo
+ *  «peligroso» solo en nivel alto: la Biblia narra guerras y muertes, y con
+ *  un umbral más bajo se cortaban explicaciones normales de esos pasajes. Una
+ *  respuesta bloqueada llega sin texto y se trata como cualquier fallo. */
+const SAFETY_SETTINGS = [
+  { category: "HARM_CATEGORY_HARASSMENT", threshold: "BLOCK_MEDIUM_AND_ABOVE" },
+  { category: "HARM_CATEGORY_HATE_SPEECH", threshold: "BLOCK_MEDIUM_AND_ABOVE" },
+  { category: "HARM_CATEGORY_SEXUALLY_EXPLICIT", threshold: "BLOCK_MEDIUM_AND_ABOVE" },
+  { category: "HARM_CATEGORY_DANGEROUS_CONTENT", threshold: "BLOCK_ONLY_HIGH" },
+];
+
 async function generateWithFallback(
   apiKey: string,
   body: unknown,
@@ -163,7 +175,7 @@ async function generateWithFallback(
         {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(body),
+          body: JSON.stringify({ ...(body as object), safetySettings: SAFETY_SETTINGS }),
           signal: AbortSignal.timeout(MODEL_TIMEOUT_MS),
         },
       );

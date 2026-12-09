@@ -108,6 +108,8 @@ export type PublicProfile = {
   friendship: Friendship;
   /** false = invitado (tiene perfil, pero no puede tener amigos). */
   can_befriend: boolean;
+  /** Bloqueo de por medio (migración 20261209120000): con él no llegan cifras. */
+  blocked?: "by_me" | "by_them" | null;
 };
 
 export async function fetchPublicProfile(userId: string): Promise<PublicProfile | null> {

@@ -1,12 +1,14 @@
 import { shareText } from "@/lib/native-share";
 import { useMemo, useState, type ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import {
+  Ban,
   BookOpen,
   Check,
   ChevronLeft,
   ChevronRight,
+  Flag,
   Flame,
   Loader2,
   Pencil,
@@ -41,6 +43,8 @@ import {
   type FriendRow,
 } from "@/lib/friends";
 import { haptic } from "@/lib/haptics";
+import { BlockSheet, ReportSheet } from "@/components/community/ModerationSheets";
+import { refreshAfterModeration, unblockUser, useMyBlocks } from "@/lib/moderation";
 import { useSession } from "@/hooks/useSession";
 
 // Lo que hace falta para pintar una insignia, por id de logro.
@@ -172,13 +176,14 @@ function ProfileBody({
   const [allBadges, setAllBadges] = useState(false);
   const shown = allBadges ? badges : badges.slice(0, BADGES_SHOWN);
 
-  const camino = p
-    ? computeCamino({
-        uniqueChapters: p.chapters,
-        longestStreak: p.longest_streak,
-        achievementsUnlocked: badges.length,
-      })
-    : null;
+  const camino =
+    p && !p.blocked
+      ? computeCamino({
+          uniqueChapters: p.chapters,
+          longestStreak: p.longest_streak,
+          achievementsUnlocked: badges.length,
+        })
+      : null;
 
   return (
     <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain px-5 pb-[calc(env(safe-area-inset-bottom)+2rem)]">
@@ -226,6 +231,8 @@ function ProfileBody({
           No se pudo cargar el perfil. {loadErrorHint(q.error)}
         </p>
       )}
+
+      {p?.blocked && <BlockedNotice userId={p.id} name={name} by={p.blocked} />}
 
       {p && camino && (
         <>
@@ -336,6 +343,9 @@ function ProfileBody({
           )}
 
           {!isSelf && p.friendship === "friends" && <Unfriend userId={p.id} name={name} />}
+
+          {isSelf && <MyBlocks />}
+          {!isSelf && <ProfileModeration userId={p.id} name={name} />}
         </>
       )}
     </div>
@@ -680,5 +690,133 @@ function DeclinedRow({ friend, onOpen }: { friend: FriendRow; onOpen: () => void
         Aceptar
       </button>
     </div>
+  );
+}
+
+/** Pie del perfil ajeno: denunciar el perfil (nombre o foto ofensivos) o
+ *  bloquear a la persona (App Store 1.2). */
+function ProfileModeration({ userId, name }: { userId: string; name: string }) {
+  const [sheet, setSheet] = useState<"report" | "block" | null>(null);
+  return (
+    <div className="mt-8 flex justify-center gap-6 text-footnote font-medium">
+      <button
+        type="button"
+        onClick={() => setSheet("report")}
+        className="py-2 text-muted-foreground hover:text-destructive flex items-center gap-1.5"
+      >
+        <Flag className="size-3.5" strokeWidth={1.9} /> Denunciar
+      </button>
+      <button
+        type="button"
+        onClick={() => setSheet("block")}
+        className="py-2 text-muted-foreground hover:text-destructive flex items-center gap-1.5"
+      >
+        <Ban className="size-3.5" strokeWidth={1.9} /> Bloquear
+      </button>
+      {sheet === "report" && (
+        <ReportSheet
+          type="profile"
+          targetId={userId}
+          authorId={userId}
+          authorName={name}
+          onClose={() => setSheet(null)}
+        />
+      )}
+      {sheet === "block" && (
+        <BlockSheet userId={userId} name={name} onClose={() => setSheet(null)} />
+      )}
+    </div>
+  );
+}
+
+/** Perfil con un bloqueo de por medio: sin cifras. Si lo bloqueé yo, puedo
+ *  desbloquear; si me bloqueó, solo «no disponible» (no se le dice por qué). */
+function BlockedNotice({
+  userId,
+  name,
+  by,
+}: {
+  userId: string;
+  name: string;
+  by: "by_me" | "by_them";
+}) {
+  const qc = useQueryClient();
+  const { user } = useSession();
+  const [busy, setBusy] = useState(false);
+  if (by === "by_them")
+    return (
+      <p className="mt-8 text-center text-footnote text-muted-foreground">
+        Este perfil no está disponible.
+      </p>
+    );
+  async function unblock() {
+    setBusy(true);
+    try {
+      await unblockUser(userId);
+      refreshAfterModeration(qc, user?.id);
+      toast.success(`Desbloqueaste a ${name}`);
+    } catch {
+      toast.error("No se pudo desbloquear. Inténtalo de nuevo.");
+    }
+    setBusy(false);
+  }
+  return (
+    <div className="mt-8 flex flex-col items-center gap-3 text-center">
+      <p className="text-footnote text-muted-foreground text-balance">
+        Bloqueaste a {name}. No ves sus comentarios ni sus avisos, y no puede enviarte solicitudes.
+      </p>
+      <button type="button" onClick={unblock} disabled={busy} className={BTN_QUIET}>
+        {busy ? "Desbloqueando…" : "Desbloquear"}
+      </button>
+    </div>
+  );
+}
+
+/** En el perfil propio: personas bloqueadas, con «Desbloquear». */
+function MyBlocks() {
+  const qc = useQueryClient();
+  const { user } = useSession();
+  const q = useMyBlocks();
+  const [busy, setBusy] = useState<string | null>(null);
+  const list = q.data ?? [];
+  if (!list.length) return null;
+  async function unblock(id: string) {
+    setBusy(id);
+    try {
+      await unblockUser(id);
+      refreshAfterModeration(qc, user?.id);
+    } catch {
+      toast.error("No se pudo desbloquear. Inténtalo de nuevo.");
+    }
+    setBusy(null);
+  }
+  return (
+    <>
+      <SectionTitle count={list.length}>Personas bloqueadas</SectionTitle>
+      <div className="mt-2 rounded-3xl bg-card ring-1 ring-border/60 divide-y divide-border/50">
+        {list.map((b) => {
+          const n = b.profile?.display_name || "Miembro de Manantial";
+          return (
+            <div key={b.blocked_id} className="flex items-center gap-3 px-4 py-3">
+              <Avatar className="size-8">
+                <AvatarImage src={b.profile?.avatar_url ?? undefined} alt={n} />
+                <AvatarFallback className="text-2xs bg-primary/10 text-primary">
+                  {(n[0] || "?").toUpperCase()}
+                </AvatarFallback>
+              </Avatar>
+              <span className="flex-1 min-w-0 truncate text-body-sm text-foreground">{n}</span>
+              <button
+                type="button"
+                onClick={() => unblock(b.blocked_id)}
+                disabled={busy === b.blocked_id}
+                className="text-footnote font-semibold text-primary py-1.5 disabled:opacity-50"
+              >
+                {busy === b.blocked_id ? "…" : "Desbloquear"}
+              </button>
+            </div>
+          );
+        })}
+      </div>
+    </>
   );
 }

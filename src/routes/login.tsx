@@ -8,6 +8,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { stashGuestSessionIfAny, claimGuestDataIfPending } from "@/lib/oauth";
 import { authErrorMessage } from "@/lib/auth-errors";
 import { GoogleButton } from "@/components/auth/GoogleButton";
+import { LegalConsent } from "@/components/legal/LegalParts";
 import { forgetAccount } from "@/lib/account-memory";
 import { Segmented } from "@/components/ui/segmented";
 import { authRedirectUrl } from "@/lib/native-auth";
@@ -347,6 +348,7 @@ function AccessPage() {
         >
           Seguir sin cuenta
         </button>
+        <LegalConsent className="mt-4" />
       </div>
     </div>
   );

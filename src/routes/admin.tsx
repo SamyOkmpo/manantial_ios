@@ -57,7 +57,12 @@ function AdminLayout() {
   return <AdminShell />;
 }
 
-type NavItem = { to: string; label: string; exact?: boolean; alert?: "feedback" | "music" };
+type NavItem = {
+  to: string;
+  label: string;
+  exact?: boolean;
+  alert?: "feedback" | "music" | "reports";
+};
 type NavGroup = { id: string; label: string; icon: typeof Users; items: NavItem[] };
 
 // CINCO pestañas fijas (antes 12 en una barra que había que deslizar). Cada
@@ -100,6 +105,7 @@ const navGroups: NavGroup[] = [
     items: [
       { to: "/admin/usuarios", label: "Usuarios" },
       { to: "/admin/analytics", label: "Estadísticas" },
+      { to: "/admin/denuncias", label: "Denuncias", alert: "reports" },
     ],
   },
   {
@@ -125,7 +131,13 @@ function AdminShell() {
   useFixedBarReanchor(bottomNavRef);
   const alerts = useAdminAlerts();
   const alertCount = (a?: NavItem["alert"]) =>
-    a === "feedback" ? alerts.feedbackNew : a === "music" ? alerts.musicDown : 0;
+    a === "feedback"
+      ? alerts.feedbackNew
+      : a === "music"
+        ? alerts.musicDown
+        : a === "reports"
+          ? alerts.reportsOpen
+          : 0;
 
   const activeGroup =
     navGroups.find((g) => g.items.some((i) => isItemActive(i, pathname))) ?? navGroups[0];

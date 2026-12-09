@@ -1,13 +1,16 @@
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { CornerDownRight, Heart, Loader2, MessageCircle, Send } from "lucide-react";
+import { CornerDownRight, Heart, Loader2, MessageCircle, MoreHorizontal, Send } from "lucide-react";
+import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { haptic } from "@/lib/haptics";
 import { syncAndToastAchievements } from "@/lib/achievement-toast";
 import { loadErrorHint } from "@/lib/activity";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { PublicProfileSheet } from "@/components/community/LazyProfileSheet";
+import { CommentActionsSheet, CommunityTermsSheet } from "@/components/community/ModerationSheets";
+import { commentErrorMessage, isTermsRequired } from "@/lib/moderation";
 
 const db = supabase as any;
 
@@ -59,6 +62,11 @@ export function CommentsSection({
   const [replyTo, setReplyTo] = useState<{ id: string; to: string; name: string } | null>(null);
   const [profileOf, setProfileOf] = useState<Comment | null>(null);
   const [flash, setFlash] = useState<string | null>(null);
+  // «⋯» de un comentario ajeno (denunciar / bloquear).
+  const [actionsOf, setActionsOf] = useState<Comment | null>(null);
+  // El servidor pidió aceptar los términos: se guarda lo escrito y, al
+  // aceptarlos, se envía solo.
+  const [termsFor, setTermsFor] = useState<string | null>(null);
   const listRef = useRef<HTMLDivElement>(null);
 
   const commentsQ = useQuery({
@@ -155,6 +163,13 @@ export function CommentsSection({
       });
       if (error) throw error;
     },
+    onError: (err, body) => {
+      if (isTermsRequired(err)) {
+        setTermsFor(body);
+        return;
+      }
+      toast.error(commentErrorMessage(err));
+    },
     onSuccess: () => {
       setText("");
       setReplyTo(null);
@@ -244,6 +259,7 @@ export function CommentsSection({
       onLike={() => toggleLike(c.id)}
       onProfile={c.profiles ? () => setProfileOf(c) : undefined}
       replies={c.parent_id ? 0 : repliesOf(c.id).length}
+      onMore={c.user_id !== userId ? () => setActionsOf(c) : undefined}
       onDelete={
         canInteract && (c.user_id === userId || isAdmin)
           ? () => delMut.mutateAsync(c.id)
@@ -347,6 +363,27 @@ export function CommentsSection({
           veía encima de los comentarios que pasaban por debajo. */}
       {composer && (composerSlot ? createPortal(composer, composerSlot) : composer)}
 
+      {actionsOf && (
+        <CommentActionsSheet
+          commentId={actionsOf.id}
+          authorId={actionsOf.user_id}
+          authorName={actionsOf.profiles?.display_name || "esta persona"}
+          onProfile={actionsOf.profiles ? () => setProfileOf(actionsOf) : undefined}
+          onClose={() => setActionsOf(null)}
+        />
+      )}
+
+      {termsFor !== null && (
+        <CommunityTermsSheet
+          onClose={() => setTermsFor(null)}
+          onAccepted={() => {
+            const body = termsFor;
+            setTermsFor(null);
+            if (body) addMut.mutate(body);
+          }}
+        />
+      )}
+
       {profileOf && (
         <PublicProfileSheet
           userId={profileOf.user_id}
@@ -369,6 +406,7 @@ function CommentRow({
   onReply,
   onProfile,
   onDelete,
+  onMore,
   replies,
 }: {
   comment: Comment;
@@ -384,6 +422,8 @@ function CommentRow({
   onDelete?: () => Promise<void>;
   /** Respuestas que se borrarían con él. */
   replies: number;
+  /** Comentario ajeno: «⋯» con denunciar y bloquear. */
+  onMore?: () => void;
 }) {
   const [confirming, setConfirming] = useState(false);
   const [deleting, setDeleting] = useState(false);
@@ -493,6 +533,16 @@ function CommentRow({
                   className="text-2xs font-medium text-muted-foreground/70 hover:text-destructive py-1.5"
                 >
                   Eliminar
+                </button>
+              )}
+              {onMore && (
+                <button
+                  type="button"
+                  onClick={onMore}
+                  aria-label={`Denunciar o bloquear (comentario de ${name})`}
+                  className="-mx-1 px-1 py-1.5 text-muted-foreground/60 hover:text-foreground"
+                >
+                  <MoreHorizontal className="size-4" strokeWidth={1.9} />
                 </button>
               )}
             </>

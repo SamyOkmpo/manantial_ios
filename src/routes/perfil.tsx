@@ -66,6 +66,7 @@ import { ProfileAvatar } from "@/components/ProfileAvatar";
 import { Sheet, SheetClose, SheetGrabber } from "@/components/ui/bottom-sheet";
 import { signInWithGoogle } from "@/lib/oauth";
 import { BodyPortal } from "@/components/ui/body-portal";
+import { LegalConsent } from "@/components/legal/LegalParts";
 import { deleteMyAccount } from "@/lib/account-delete.functions";
 import { Switch } from "@/components/ui/switch";
 import { toast } from "sonner";
@@ -864,12 +865,13 @@ function AboutContent() {
         <div className="text-footnote text-muted-foreground space-y-2 leading-relaxed">
           <p>
             Manantial guarda solo lo necesario para acompañar tu lectura: capítulos leídos, racha,
-            subrayados, notas, favoritos y tus ajustes. Sin cuenta, todo queda ligado a este
-            teléfono.
+            subrayados, notas, favoritos y tus ajustes. Sin cuenta, se guarda en nuestro servidor
+            como un invitado anónimo (sin nombre ni correo) al que solo se llega desde este
+            dispositivo; crea tu cuenta para no perderlo si cambias de teléfono.
           </p>
           <p>
-            No vendemos ni compartimos tus datos con terceros. Las preguntas de «Explorar» se envían
-            a un servicio de IA solo con el texto bíblico, nunca con tus datos personales. Las
+            Sin publicidad ni rastreo, y no vendemos tus datos. «Explorar» y «Buscar por idea»
+            envían a un servicio de IA el versículo o lo que buscas, nunca tus datos personales. Las
             traducciones con licencia (NBLA, NVI, NTV…) reciben estadísticas anónimas de lectura,
             como exige su licencia.
           </p>
@@ -877,6 +879,22 @@ function AboutContent() {
             Puedes borrar tu cuenta y todo lo guardado cuando quieras desde «Eliminar cuenta», al
             final del Perfil.
           </p>
+        </div>
+        <div className="mt-3 rounded-2xl ring-1 ring-border bg-card divide-y divide-border/60">
+          <Link
+            to="/privacidad"
+            className="flex items-center justify-between px-4 py-3 text-body-sm font-medium text-foreground"
+          >
+            Política de privacidad
+            <ChevronRight className="size-4 text-muted-foreground/60" />
+          </Link>
+          <Link
+            to="/terminos"
+            className="flex items-center justify-between px-4 py-3 text-body-sm font-medium text-foreground"
+          >
+            Términos de uso
+            <ChevronRight className="size-4 text-muted-foreground/60" />
+          </Link>
         </div>
       </section>
 
@@ -987,7 +1005,7 @@ function SaveProgress({ hasSession }: { hasSession: boolean }) {
       <p className="text-headline font-semibold text-foreground">Guarda tu progreso</p>
       <p className="text-footnote text-muted-foreground mt-1 leading-snug">
         {hasSession
-          ? "Hoy vive solo en este teléfono. Entra o crea tu cuenta en un toque y tu racha, favoritos y notas te seguirán a cualquier teléfono."
+          ? "Hoy solo puedes usarlo en este teléfono. Entra o crea tu cuenta en un toque y tu racha, favoritos y notas te seguirán a cualquier teléfono."
           : "Entra o crea tu cuenta en un toque y tu racha, favoritos y notas te seguirán a cualquier teléfono."}
       </p>
       <button
@@ -1008,6 +1026,7 @@ function SaveProgress({ hasSession }: { hasSession: boolean }) {
       >
         Usar correo y contraseña
       </Link>
+      <LegalConsent className="mt-3" />
       {err && (
         <p className="mt-2 text-caption text-destructive flex items-center gap-1.5">
           <AlertCircle className="size-3 shrink-0" /> {err}

@@ -338,6 +338,29 @@ referencia a Lovable que encuentres es un resto histórico y puede limpiarse.
   Diseño: franja `.profile-banner` con la foto montada, nombre en display,
   UNA tarjeta con tres cifras, tarjeta del camino y logros en 4 columnas (8 +
   «Ver los N»); no añadir más bloques (se pidió «sin saturar»).
+- **Moderación y textos legales** (dic. 2026, App Store 1.2, migración
+  `20261209120000_moderation.sql`): «⋯» en cada comentario ajeno
+  (`CommentActionsSheet`) y pie del perfil público → Denunciar (motivo,
+  `report_content`, tabla `content_reports`) y Bloquear (`block_user`, tabla
+  `user_blocks`, oculta en los DOS sentidos y borra amistad y avisos). Lo
+  filtra la BASE: la política SELECT de comentarios quita ocultados
+  (`hidden_at`), bloqueados y lo que yo denuncié; disparadores descartan
+  avisos y amistades entre bloqueados. Antes de comentar hay que aceptar los
+  términos (`profiles.terms_accepted_at`; el disparador
+  `community_comment_guard` responde `terms_required` y la app abre
+  `CommunityTermsSheet` y reenvía lo escrito); el mismo disparador rechaza
+  palabras ofensivas (`is_offensive`, palabras COMPLETAS: no meter «zorra»,
+  «perra», «putativo»… que salen en la Biblia), cuentas expulsadas
+  (`banned_at`, protegida como `role`) y más de 6 comentarios por minuto.
+  Admin → Personas → Denuncias (`admin_resolve_report`: ocultar, borrar,
+  expulsar, descartar; hay que actuar en < 24 h). Explorar lleva el aviso
+  «puede contener errores» y «Reportar respuesta» (`ai_answer`); Gemini va con
+  `SAFETY_SETTINGS` explícitos. Páginas públicas `/privacidad` y `/terminos`
+  (datos del responsable en `LEGAL`, `src/components/legal/LegalParts.tsx`:
+  rellenar los «[COMPLETAR: …]»); enlazadas desde Perfil → Acerca de y bajo
+  los botones de acceso (`LegalConsent`). Si cambia qué datos se guardan o con
+  quién se comparten: actualizar `/privacidad`, `PrivacyInfo.xcprivacy` y la
+  ficha de la App Store.
 - **Amigos** (nov. 2026, migración `20261116130000`, `src/lib/friends.ts`):
   amistad ACEPTADA por los dos (no seguidores: se descartó porque exige
   contenido público). Tabla `friendships` (una fila por pareja), escrita SOLO
