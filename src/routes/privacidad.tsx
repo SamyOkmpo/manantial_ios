@@ -162,6 +162,17 @@ function PrivacyPage() {
         </p>
       </LegalSection>
 
+      <LegalSection title="Tus derechos">
+        <p>
+          Tratamos tus datos conforme a la Ley 1581 de 2012 de Colombia sobre protección de datos
+          personales y sus normas complementarias. Tienes derecho a conocer, actualizar, rectificar
+          y suprimir tus datos, a pedir prueba de tu autorización, a saber cómo los usamos y a
+          revocar esa autorización. Para ejercerlos escríbenos a <ContactEmail />; responderemos en
+          los plazos que fija la ley. Si no quedas conforme, puedes acudir a la Superintendencia de
+          Industria y Comercio (SIC).
+        </p>
+      </LegalSection>
+
       <LegalSection title="Menores">
         <p>
           Manantial no está pensada para menores de 13 años. Si eres menor de edad, usa la comunidad

@@ -157,7 +157,7 @@ function TermsPage() {
       <LegalSection title="12. Cambios, ley y contacto">
         <p>
           Podemos actualizar estos términos; la fecha de arriba indica la última revisión y, si el
-          cambio es importante, te lo diremos en la app. Se rigen por las leyes de{" "}
+          cambio es importante, te lo diremos en la app. Se rigen por las leyes de la República de{" "}
           <LegalValue value={LEGAL.country} />. Dudas, denuncias o reclamaciones: <ContactEmail />.
         </p>
       </LegalSection>

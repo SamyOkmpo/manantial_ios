@@ -12,9 +12,9 @@ export const LEGAL = {
   /** Persona o entidad responsable de la app y de los datos. */
   owner: "[COMPLETAR: nombre del responsable]",
   /** Correo donde se atienden dudas, denuncias y solicitudes de datos. */
-  email: "[COMPLETAR: email de contacto]",
+  email: "samoka3009@gmail.com",
   /** País cuya ley rige los términos y donde reside el responsable. */
-  country: "[COMPLETAR: país]",
+  country: "Colombia",
   /** Fecha de la última revisión de los textos. */
   updated: "9 de diciembre de 2026",
 } as const;
