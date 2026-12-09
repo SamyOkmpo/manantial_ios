@@ -51,9 +51,14 @@ const BUNDLED_BIBLE_PREFIXES = [
  * Resuelve URLs de `/bibles/...`: usa el bundle local si está empaquetado,
  * y el servidor remoto en caso contrario.
  */
+/** ¿Este archivo de `/bibles/` va dentro del binario de la app? */
+export function isBundledBibleAsset(path: string): boolean {
+  return BUNDLED_BIBLE_PREFIXES.some((p) => path.startsWith(p));
+}
+
 export function resolveBibleAssetUrl(path: string): string {
   if (!isNativeApp()) return path;
   if (/^https?:\/\//i.test(path)) return path;
-  if (BUNDLED_BIBLE_PREFIXES.some((p) => path.startsWith(p))) return path;
+  if (isBundledBibleAsset(path)) return path;
   return path.startsWith("/") ? `${REMOTE_ORIGIN}${path}` : `${REMOTE_ORIGIN}/${path}`;
 }

@@ -1,3 +1,4 @@
+import { canShareText, shareImage, shareText } from "@/lib/native-share";
 import { useEffect, useRef, useState } from "react";
 import {} from "lucide-react";
 import { useSheetExit } from "@/hooks/useSheetExit";
@@ -372,15 +373,12 @@ export function ShareAchievementSheet({ open, onClose, ...data }: Props) {
   };
 
   const shareAPI = (blob: Blob) => {
-    const file = new File([blob], filename, { type: "image/png" });
-    const nav = navigator as Navigator & { canShare?: (d: ShareData) => boolean };
-    if (nav.share && nav.canShare?.({ files: [file] })) {
-      nav
-        .share({ files: [file], title: data.title, text: `${data.eyebrow}: ${data.title}` })
-        .catch(() => {});
-    } else {
-      directDownload(blob);
-    }
+    void shareImage(blob, filename, {
+      title: data.title,
+      text: `${data.eyebrow}: ${data.title}`,
+    }).then((ok) => {
+      if (!ok) directDownload(blob);
+    });
   };
 
   // "Compartir imagen" abre el panel nativo, que ya trae "Guardar imagen".
@@ -388,8 +386,8 @@ export function ShareAchievementSheet({ open, onClose, ...data }: Props) {
   const doShareText = () => {
     const stat = data.stat ? `\n${data.stat.value} ${data.stat.label}` : "";
     const body = `${data.emoji} ${data.eyebrow}: ${data.title}${stat}\n\nEn Manantial, la Biblia en español:\n${SHARE_ORIGIN}`;
-    if (navigator.share) {
-      navigator.share({ title: data.title, text: body }).catch(() => {});
+    if (canShareText()) {
+      void shareText({ title: data.title, text: body });
     } else {
       navigator.clipboard
         ?.writeText(body)

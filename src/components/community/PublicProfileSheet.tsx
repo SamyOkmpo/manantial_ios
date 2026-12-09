@@ -1,3 +1,4 @@
+import { shareText } from "@/lib/native-share";
 import { useMemo, useState, type ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
@@ -375,10 +376,7 @@ function SelfActions({ userId, onEdit }: { userId: string; onEdit?: () => void }
     const url = profileLink(userId);
     const text = "Agrégame como amigo en Manantial.";
     try {
-      if (navigator.share) {
-        await navigator.share({ title: "Manantial", text, url });
-        return;
-      }
+      if (await shareText({ title: "Manantial", text, url })) return;
       await navigator.clipboard.writeText(`${text} ${url}`);
       toast.success("Enlace copiado", { description: "Envíaselo a quien quieras añadir." });
     } catch {

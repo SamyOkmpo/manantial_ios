@@ -1,3 +1,4 @@
+import { publicOrigin } from "@/lib/native-share";
 import { useState, useRef, useCallback } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { useQuery } from "@tanstack/react-query";
@@ -431,7 +432,7 @@ export function VerseExploreSheet({
           verseText={verseText}
           reference={reference}
           versionLabel={getVersion(version as BibleVersionId)?.short ?? version.toUpperCase()}
-          link={`${window.location.origin}/biblia/${book}/${chapter}?verse=${verse}`}
+          link={`${publicOrigin()}/biblia/${book}/${chapter}?verse=${verse}`}
         />
       )}
     </div>

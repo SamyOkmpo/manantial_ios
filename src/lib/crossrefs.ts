@@ -8,8 +8,7 @@
 // de los pasajes destino se lee de las versiones LOCALES (ver VerseRefsSheet),
 // así ni las versiones de API.Bible gastan cuota por mostrar referencias.
 
-import { fetchWithTimeout } from "@/lib/network";
-import { resolveBibleAssetUrl } from "@/lib/native";
+import { fetchBibleAsset } from "@/lib/bible-files";
 import {
   BOOKS_BY_SLUG,
   getVersion,
@@ -44,11 +43,7 @@ const cache = new Map<string, BookCrossRefs | null>();
 export async function loadCrossRefs(slug: string): Promise<BookCrossRefs | null> {
   if (cache.has(slug)) return cache.get(slug) ?? null;
   try {
-    const res = await fetchWithTimeout(
-      resolveBibleAssetUrl(`/bibles/xref/${slug}.json`),
-      undefined,
-      20_000,
-    );
+    const res = await fetchBibleAsset(`/bibles/xref/${slug}.json`, undefined, 20_000);
     if (!res.ok) {
       cache.set(slug, null);
       return null;

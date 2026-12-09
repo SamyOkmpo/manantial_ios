@@ -1,3 +1,4 @@
+import { publicOrigin, shareText } from "@/lib/native-share";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import {
   Check,
@@ -692,12 +693,9 @@ function ManantialGroup({ float }: { float: string }) {
   const close = () => setSheet(null);
 
   async function invite() {
-    const url = window.location.origin;
+    const url = publicOrigin();
     try {
-      if (navigator.share) {
-        await navigator.share({ title: "Manantial", text: SHARE_TEXT, url });
-        return;
-      }
+      if (await shareText({ title: "Manantial", text: SHARE_TEXT, url })) return;
       await navigator.clipboard.writeText(`${SHARE_TEXT} ${url}`);
       toast.success("Enlace copiado", { description: "Pégalo en un mensaje para invitar." });
     } catch {

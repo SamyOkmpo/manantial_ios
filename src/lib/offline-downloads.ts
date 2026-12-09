@@ -9,12 +9,22 @@
  *   - El service worker (src/sw.js) sirve /bibles/*.json mirando PRIMERO esta
  *     caché, así que los libros descargados se leen sin red.
  *
+ * En la APP NATIVA (Capacitor) no hay service worker: cada función de aquí
+ * cambia a archivos (`src/lib/bible-files.ts`, Directory.Data), y el lector
+ * los lee primero con `fetchBibleAsset`. Misma interfaz para la UI.
+ *
  * Solo se pueden descargar las versiones LOCALES (con `dataDir` y sin
  * `apiSource`): las de API.Bible se piden por capítulo al servidor y no se
  * pueden empaquetar (licencia + cuota).
  */
 import { fetchWithTimeout } from "@/lib/network";
-import { resolveBibleAssetUrl } from "@/lib/native";
+import { isNativeApp, resolveBibleAssetUrl } from "@/lib/native";
+import {
+  deleteDownloadedFile,
+  downloadedBytes,
+  hasDownloadedFile,
+  writeDownloadedFile,
+} from "@/lib/bible-files";
 import {
   VERSIONS,
   BOOKS,
@@ -73,13 +83,16 @@ export type DownloadStatus = {
 export async function getItemStatus(id: DownloadItemId): Promise<DownloadStatus> {
   const urls = itemUrls(id);
   const total = urls.length;
-  if (typeof caches === "undefined") return { cached: 0, total, complete: false, partial: false };
-  const cache = await caches.open(DOWNLOAD_CACHE);
+  const native = isNativeApp();
+  if (!native && typeof caches === "undefined") {
+    return { cached: 0, total, complete: false, partial: false };
+  }
+  const cache = native ? null : await caches.open(DOWNLOAD_CACHE);
   let cached = 0;
   // matchAll de una sola llamada por item sería ideal, pero match por URL es
   // simple y fiable. Se hace en paralelo acotado para no bloquear.
   await runPooled(urls, 24, async (url) => {
-    const hit = await cache.match(url, { ignoreVary: true });
+    const hit = cache ? await cache.match(url, { ignoreVary: true }) : await hasDownloadedFile(url);
     if (hit) cached += 1;
   });
   return {
@@ -106,7 +119,7 @@ export async function downloadItem(
 ): Promise<{ ok: number; failed: number }> {
   const urls = itemUrls(id);
   const total = urls.length;
-  const cache = await caches.open(DOWNLOAD_CACHE);
+  const cache = isNativeApp() ? null : await caches.open(DOWNLOAD_CACHE);
   let done = 0;
   let ok = 0;
   let failed = 0;
@@ -114,7 +127,9 @@ export async function downloadItem(
   await runPooled(urls, 6, async (url) => {
     if (signal?.aborted) return;
     try {
-      const existing = await cache.match(url, { ignoreVary: true });
+      const existing = cache
+        ? await cache.match(url, { ignoreVary: true })
+        : await hasDownloadedFile(url);
       if (existing) {
         ok += 1;
       } else {
@@ -133,6 +148,12 @@ export async function downloadItem(
           // descargado no se sirve sin conexión. Reempaquetar el cuerpo ya
           // decodificado elimina el problema de raíz (además del ignoreVary del
           // service worker, que cubre entradas descargadas por versiones previas).
+          if (!cache) {
+            // App nativa: a un archivo (lo lee fetchBibleAsset sin conexión).
+            await writeDownloadedFile(url, await res.text());
+            ok += 1;
+            return;
+          }
           const buf = await res.arrayBuffer();
           await cache.put(
             url,
@@ -165,6 +186,14 @@ export async function downloadItem(
 
 /** Borra de la caché de descargas las URLs de un item. */
 export async function removeItem(id: DownloadItemId): Promise<void> {
+  if (isNativeApp()) {
+    // Lo empaquetado (VBL, párrafos, títulos) no se borra: deleteDownloadedFile lo ignora.
+    await runPooled(itemUrls(id), 24, async (url) => {
+      if (url === PARAGRAPHS_URL || url === HEADINGS_ES_URL) return;
+      await deleteDownloadedFile(url);
+    });
+    return;
+  }
   if (typeof caches === "undefined") return;
   const cache = await caches.open(DOWNLOAD_CACHE);
   const urls = itemUrls(id);
@@ -209,6 +238,8 @@ export async function requestPersistentStorage(): Promise<void> {
 
 /** Estimación de almacenamiento del origen (uso/cuota), si el navegador lo da. */
 export async function estimateStorage(): Promise<{ usage: number; quota: number } | null> {
+  // App nativa: lo que ocupan los archivos descargados (sin cuota: la decide iOS).
+  if (isNativeApp()) return { usage: await downloadedBytes(), quota: 0 };
   try {
     if (navigator.storage?.estimate) {
       const { usage = 0, quota = 0 } = await navigator.storage.estimate();

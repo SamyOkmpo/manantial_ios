@@ -2,8 +2,7 @@
 // estructura). Las versiones de API.Bible traen `paras` en el propio capítulo
 // y no pasan por aquí. El archivo lo genera scripts/build-paragraphs.mjs —
 // ver ese script para fuentes y advertencias.
-import { fetchWithTimeout } from "@/lib/network";
-import { resolveBibleAssetUrl } from "@/lib/native";
+import { fetchBibleAsset } from "@/lib/bible-files";
 import type { Verse, ParaStyle } from "@/lib/bible";
 
 /** libro (slug) → capítulo → versículos donde empieza un párrafo */
@@ -73,11 +72,7 @@ let cache: Promise<ParagraphMap> | null = null;
 /** Fetches the paragraph map once and caches it for the session. */
 export function loadParagraphMap(): Promise<ParagraphMap> {
   if (!cache) {
-    cache = fetchWithTimeout(
-      resolveBibleAssetUrl("/bibles/paragraphs.json"),
-      undefined,
-      20_000,
-    ).then((res) => {
+    cache = fetchBibleAsset("/bibles/paragraphs.json", undefined, 20_000).then((res) => {
       if (!res.ok) throw new Error(`paragraphs.json: ${res.status}`);
       return res.json() as Promise<ParagraphMap>;
     });
@@ -105,11 +100,7 @@ let headingsCache: Promise<HeadingsOverlay> | null = null;
 /** Fetches the section-heading overlay once and caches it for the session. */
 export function loadHeadingsOverlay(): Promise<HeadingsOverlay> {
   if (!headingsCache) {
-    headingsCache = fetchWithTimeout(
-      resolveBibleAssetUrl("/bibles/headings-es.json"),
-      undefined,
-      20_000,
-    ).then((res) => {
+    headingsCache = fetchBibleAsset("/bibles/headings-es.json", undefined, 20_000).then((res) => {
       if (!res.ok) throw new Error(`headings-es.json: ${res.status}`);
       return res.json() as Promise<HeadingsOverlay>;
     });

@@ -1,3 +1,8 @@
+import {
+  canShareText,
+  shareImage as shareImageFile,
+  shareText as shareTextNative,
+} from "@/lib/native-share";
 import { useEffect, useRef, useState } from "react";
 import {} from "lucide-react";
 import { useSheetExit } from "@/hooks/useSheetExit";
@@ -384,25 +389,22 @@ export function ShareStudySheet(props: Props) {
     if (!c) return;
     c.toBlob((blob) => {
       if (!blob) return;
-      const file = new File([blob], `${filename}.png`, { type: "image/png" });
-      const nav = navigator as Navigator & { canShare?: (d: ShareData) => boolean };
-      if (nav.share && nav.canShare?.({ files: [file] })) {
-        nav.share({ files: [file], title: reference }).catch(() => {});
-      } else {
+      void shareImageFile(blob, `${filename}.png`, { title: reference }).then((ok) => {
+        if (ok) return;
         const url = URL.createObjectURL(blob);
         const a = document.createElement("a");
         a.href = url;
         a.download = `${filename}.png`;
         a.click();
         setTimeout(() => URL.revokeObjectURL(url), 5000);
-      }
+      });
     }, "image/png");
   };
 
   const shareText = () => {
     const body = shareTextFor(props);
-    if (navigator.share) {
-      navigator.share({ title: reference, text: body }).catch(() => {});
+    if (canShareText()) {
+      void shareTextNative({ title: reference, text: body });
     } else {
       navigator.clipboard
         ?.writeText(body)
