@@ -12,6 +12,7 @@ import {
   MessageSquare,
   Music2,
   Users,
+  Flag,
 } from "lucide-react";
 import { localDayKey } from "@/lib/day";
 import { BOOKS_BY_SLUG } from "@/lib/bible";
@@ -99,6 +100,15 @@ function AdminDashboard() {
     icon: ComponentType<{ className?: string; strokeWidth?: number }>;
     text: string;
   }[] = [];
+  if (alerts.reportsOpen > 0)
+    attention.push({
+      to: "/admin/denuncias",
+      icon: Flag,
+      text:
+        alerts.reportsOpen === 1
+          ? "1 denuncia por revisar (máx. 24 h)"
+          : `${alerts.reportsOpen} denuncias por revisar (máx. 24 h)`,
+    });
   if (alerts.feedbackNew > 0)
     attention.push({
       to: "/admin/sugerencias",

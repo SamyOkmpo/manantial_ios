@@ -11,6 +11,7 @@ import {
   type BookData,
 } from "@/lib/bible";
 import { getRequest } from "@tanstack/react-start/server";
+import { clientIp, rateLimited, withinLimit } from "@/lib/rate-limit.server";
 
 export type ExploreKeyword = {
   word: string;
@@ -150,6 +151,18 @@ function modelList(envValue: string | undefined, fallback: string[]): string[] {
   return list && list.length > 0 ? list : fallback;
 }
 
+/** Filtros de seguridad EXPLÍCITOS de Gemini (dic. 2026, revisión de la App
+ *  Store): bloquea acoso, odio y contenido sexual de nivel medio o más. Lo
+ *  «peligroso» solo en nivel alto: la Biblia narra guerras y muertes, y con
+ *  un umbral más bajo se cortaban explicaciones normales de esos pasajes. Una
+ *  respuesta bloqueada llega sin texto y se trata como cualquier fallo. */
+const SAFETY_SETTINGS = [
+  { category: "HARM_CATEGORY_HARASSMENT", threshold: "BLOCK_MEDIUM_AND_ABOVE" },
+  { category: "HARM_CATEGORY_HATE_SPEECH", threshold: "BLOCK_MEDIUM_AND_ABOVE" },
+  { category: "HARM_CATEGORY_SEXUALLY_EXPLICIT", threshold: "BLOCK_MEDIUM_AND_ABOVE" },
+  { category: "HARM_CATEGORY_DANGEROUS_CONTENT", threshold: "BLOCK_ONLY_HIGH" },
+];
+
 async function generateWithFallback(
   apiKey: string,
   body: unknown,
@@ -163,7 +176,7 @@ async function generateWithFallback(
         {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(body),
+          body: JSON.stringify({ ...(body as object), safetySettings: SAFETY_SETTINGS }),
           signal: AbortSignal.timeout(MODEL_TIMEOUT_MS),
         },
       );
@@ -178,6 +191,33 @@ async function generateWithFallback(
     }
   }
   return last ?? new Response(null, { status: 503 });
+}
+
+// Tope diario de Explorar (dic. 2026): análisis NUEVOS de Gemini por persona
+// (los guardados no cuentan), más bajo para invitados, y por IP (crear
+// invitados en serie no lo salta). Contador en Supabase: rate-limit.server.ts.
+const DAY = 24 * 60 * 60;
+const EXPLORE_DAILY_ACCOUNT = 30;
+const EXPLORE_DAILY_GUEST = 10;
+const EXPLORE_DAILY_IP = 80;
+
+async function checkExploreQuota(context: {
+  userId: string;
+  claims: Record<string, unknown>;
+}): Promise<void> {
+  const guest = context.claims?.is_anonymous === true;
+  const max = guest ? EXPLORE_DAILY_GUEST : EXPLORE_DAILY_ACCOUNT;
+  const [userOk, ipOk] = await Promise.all([
+    withinLimit("explore-user", context.userId, DAY, max),
+    withinLimit("explore-ip", clientIp(), DAY, EXPLORE_DAILY_IP),
+  ]);
+  if (!userOk || !ipOk) {
+    rateLimited(
+      guest
+        ? `Hoy ya exploraste ${EXPLORE_DAILY_GUEST} versículos nuevos, el máximo sin cuenta. Crea tu cuenta para tener más, o vuelve mañana. Los versículos ya explorados se siguen abriendo.`
+        : "Llegaste al máximo de versículos nuevos que se pueden explorar hoy. Vuelve mañana; los que ya exploraste se siguen abriendo.",
+    );
+  }
 }
 
 const inputSchema = z.object({
@@ -213,7 +253,10 @@ export const exploreVerse = createServerFn({ method: "POST" })
       };
     }
 
-    // 2. Check if AI is enabled globally
+    // 2. Tope diario (solo lo que de verdad pide a Gemini: lo guardado no cuenta).
+    await checkExploreQuota(context);
+
+    // 2b. Check if AI is enabled globally
     const { data: aiFlag } = await (supabase as any)
       .from("app_config")
       .select("value")
@@ -408,6 +451,7 @@ export const explorePeople = createServerFn({ method: "POST" })
     if (aiFlag && (aiFlag as any).value === "false") {
       throw new Error("La función de IA está temporalmente desactivada.");
     }
+    await checkExploreQuota(context);
     const apiKey = process.env.GEMINI_API_KEY;
     if (!apiKey) throw new Error("GEMINI_API_KEY no está configurada en el servidor.");
 

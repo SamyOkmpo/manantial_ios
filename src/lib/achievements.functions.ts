@@ -13,6 +13,7 @@ import {
   type AchievementMeta,
   type ReadingStatsInput,
 } from "@/lib/achievements";
+import { noInput } from "@/lib/no-input";
 
 /**
  * Logros ligados a la hora/día LOCAL de la lectura: solo se celebran si la
@@ -168,6 +169,7 @@ export const syncAchievements = createServerFn({ method: "POST" })
  */
 export const getUnseenAchievements = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
+  .inputValidator(noInput)
   .handler(async ({ context }): Promise<AchievementMeta[]> => {
     const { supabase, userId } = context;
     const supa = supabase as any;
@@ -193,6 +195,7 @@ export type EarnedAchievement = { id: string; unlockedAt: string };
  */
 export const listEarnedAchievements = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
+  .inputValidator(noInput)
   .handler(async ({ context }): Promise<EarnedAchievement[]> => {
     const { supabase, userId } = context;
     const supa = supabase as any;
@@ -209,6 +212,7 @@ export const listEarnedAchievements = createServerFn({ method: "GET" })
 /** Marks every currently-unseen achievement as viewed. Called on /logros mount. */
 export const markAchievementsSeen = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
+  .inputValidator(noInput)
   .handler(async ({ context }): Promise<void> => {
     const { supabase } = context;
     const supa = supabase as any;

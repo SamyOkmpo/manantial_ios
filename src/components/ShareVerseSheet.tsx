@@ -1,3 +1,4 @@
+import { canShareText, shareImage, shareText } from "@/lib/native-share";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Layers, Palette, Type, X, ImageIcon, RefreshCw } from "lucide-react";
 import { loadCustomFonts, registerAllCustomFonts, type CustomFont } from "@/lib/custom-fonts";
@@ -111,16 +112,12 @@ export function ShareVerseSheet({
   };
 
   const shareAPI = (blob: Blob) => {
-    const file = new File([blob], filename, { type: "image/png" });
-    const nav = navigator as Navigator & { canShare?: (d: ShareData) => boolean };
-    if (nav.share && nav.canShare?.({ files: [file] })) {
-      // Pie de la imagen (WhatsApp lo usa de texto): referencia + enlace, no el
-      // versículo entero, que ya va dibujado.
-      const caption = url ? `${reference} — Léelo en Manantial: ${url}` : reference;
-      nav.share({ files: [file], title: reference, text: caption }).catch(() => {});
-    } else {
-      directDownload(blob);
-    }
+    // Pie de la imagen (WhatsApp lo usa de texto): referencia + enlace, no el
+    // versículo entero, que ya va dibujado.
+    const caption = url ? `${reference} — Léelo en Manantial: ${url}` : reference;
+    void shareImage(blob, filename, { title: reference, text: caption }).then((ok) => {
+      if (!ok) directDownload(blob);
+    });
   };
 
   // Compartir — siempre abre el panel nativo del SO (AirDrop, WhatsApp, etc.)
@@ -139,9 +136,8 @@ export function ShareVerseSheet({
   // texto (no en `url`): varias apps descartan el texto si reciben también url.
   const doShareText = () => {
     const body = buildShareText({ verses, reference, version, url });
-    const nav = navigator as Navigator & { share?: (d: ShareData) => Promise<void> };
-    if (nav.share) {
-      nav.share({ title: reference, text: body }).catch(() => {});
+    if (canShareText()) {
+      void shareText({ title: reference, text: body });
     } else {
       navigator.clipboard
         ?.writeText(body)

@@ -48,6 +48,56 @@ referencia a Lovable que encuentres es un resto histórico y puede limpiarse.
   error de sintaxis (se perdió así el lector una vez). Apaga el dev server
   antes de editar rutas grandes, o haz commit antes de probar.
 
+## App iOS (Capacitor)
+
+- `npm run build:ios` (SPA en `dist-ios/`) y `npx cap sync ios`; proyecto en
+  `ios/App`. Las funciones del servidor y `/api` van a Vercel
+  (`src/lib/native.ts`).
+- **Acceso en la app** (`src/lib/native-auth.ts`, dic. 2026): Google NO se
+  abre en el WebView (lo bloquea): `signInWithGoogle` pide la URL con
+  `skipBrowserRedirect` y la abre con `@capacitor/browser`. Supabase vuelve al
+  esquema propio `app.manantial.biblia://auth/callback` (`CFBundleURLTypes`
+  en `Info.plist`); `NativeAppBridge` (`__root`) cierra el navegador y lleva
+  el enlace a `/auth/callback` o `/reset-password`, que canjean el `?code=`
+  como en la web (el code verifier PKCE está en el WebView). Todo
+  `redirectTo`/`emailRedirectTo` va con `authRedirectUrl(…)`, nunca
+  `window.location.origin` (en la app es `capacitor://localhost`). Requiere
+  `app.manantial.biblia://**` en Supabase → Authentication → URL
+  Configuration → Redirect URLs.
+- **YouTube en la app** (dic. 2026): WKWebView no manda Referer desde
+  `capacitor://localhost` y YouTube daba el error 150/152/153. En la app el
+  reproductor va en la página PUENTE `/yt-embed` de la web (https,
+  `src/lib/yt-embed-page.ts`, ruta en `src/server.ts`) metida en un iframe y
+  manejada por postMessage (`src/lib/yt-bridge.ts`, imita la IFrame API que usa
+  `GlobalMusicPlayer`; solo obedece a `capacitor://localhost`/`ionic://localhost`).
+  Tiene que estar DESPLEGADA en producción. Método nuevo del reproductor →
+  añadirlo a los dos archivos (lista `METHODS` del puente).
+- **Límites de uso** (dic. 2026, migración `20261209140000_rate_limits.sql`,
+  `src/lib/rate-limit.server.ts`): contador en Supabase (`rate_limit_hit`,
+  solo `service_role`), no en memoria (Vercel). Solo cuenta lo que va a
+  API.Bible o a Gemini (la caché no): capítulos 60 / búsquedas 30 cada 10 min
+  y listas 20/h por IP (con el tope, el capítulo sale de la copia guardada si
+  la hay); Explorar 30 análisis nuevos al día por cuenta, 10 por invitado y 80
+  por IP. Si Supabase falla, deja pasar. Responde 429 con un Error que empieza
+  por `[límite]`; la interfaz lo muestra con `rateLimitMessage`
+  (`src/lib/rate-limit-message.ts`). Funciones del servidor sin datos →
+  `.inputValidator(noInput)` (`src/lib/no-input.ts`).
+- **CORS para la app** (`src/server.ts`): solo `capacitor://localhost` /
+  `ionic://localhost` (nunca `*`). El cliente de TanStack manda
+  `x-tsr-serverFn` y LEE `x-tss-serialized`/`x-tss-raw`: si se quitan de
+  Allow/Expose-Headers, ninguna función del servidor responde en la app.
+  Tiene que estar DESPLEGADO en la web de producción.
+- **Solo en la app** (`src/lib/native-ui.ts`, `html[data-native]`,
+  `useIsNativeApp`): enlaces externos en el navegador interno, enlaces a la
+  web propia abiertos dentro de la app, renovación de sesión parada en
+  segundo plano, sin avisos push (hasta APNs, `docs/PUSH-IOS-APNS.md`) ni
+  textos de «instalar/navegador». El interruptor háptico oculto va apagado
+  (vibra `@capacitor/haptics`; si no, vibraba dos veces).
+- App Store: `PrivacyInfo.xcprivacy` (en el target), solo iPhone y vertical,
+  textos de cámara/fotos en `Info.plist`. Icono y splash salen del logo de
+  `/api/icon` (fondo azul `#011835`, igual en `LaunchScreen.storyboard` y
+  `SplashScreen.backgroundColor`).
+
 ## PWA / Service worker
 
 - El SW se **escribe a mano** en `src/sw.js` (fuente) y `scripts/generate-sw.mjs`
@@ -306,6 +356,29 @@ referencia a Lovable que encuentres es un resto histórico y puede limpiarse.
   Diseño: franja `.profile-banner` con la foto montada, nombre en display,
   UNA tarjeta con tres cifras, tarjeta del camino y logros en 4 columnas (8 +
   «Ver los N»); no añadir más bloques (se pidió «sin saturar»).
+- **Moderación y textos legales** (dic. 2026, App Store 1.2, migración
+  `20261209120000_moderation.sql`): «⋯» en cada comentario ajeno
+  (`CommentActionsSheet`) y pie del perfil público → Denunciar (motivo,
+  `report_content`, tabla `content_reports`) y Bloquear (`block_user`, tabla
+  `user_blocks`, oculta en los DOS sentidos y borra amistad y avisos). Lo
+  filtra la BASE: la política SELECT de comentarios quita ocultados
+  (`hidden_at`), bloqueados y lo que yo denuncié; disparadores descartan
+  avisos y amistades entre bloqueados. Antes de comentar hay que aceptar los
+  términos (`profiles.terms_accepted_at`; el disparador
+  `community_comment_guard` responde `terms_required` y la app abre
+  `CommunityTermsSheet` y reenvía lo escrito); el mismo disparador rechaza
+  palabras ofensivas (`is_offensive`, palabras COMPLETAS: no meter «zorra»,
+  «perra», «putativo»… que salen en la Biblia), cuentas expulsadas
+  (`banned_at`, protegida como `role`) y más de 6 comentarios por minuto.
+  Admin → Personas → Denuncias (`admin_resolve_report`: ocultar, borrar,
+  expulsar, descartar; hay que actuar en < 24 h). Explorar lleva el aviso
+  «puede contener errores» y «Reportar respuesta» (`ai_answer`); Gemini va con
+  `SAFETY_SETTINGS` explícitos. Páginas públicas `/privacidad` y `/terminos`
+  (datos del responsable en `LEGAL`, `src/components/legal/LegalParts.tsx`:
+  rellenar los «[COMPLETAR: …]»); enlazadas desde Perfil → Acerca de y bajo
+  los botones de acceso (`LegalConsent`). Si cambia qué datos se guardan o con
+  quién se comparten: actualizar `/privacidad`, `PrivacyInfo.xcprivacy` y la
+  ficha de la App Store.
 - **Amigos** (nov. 2026, migración `20261116130000`, `src/lib/friends.ts`):
   amistad ACEPTADA por los dos (no seguidores: se descartó porque exige
   contenido público). Tabla `friendships` (una fila por pareja), escrita SOLO

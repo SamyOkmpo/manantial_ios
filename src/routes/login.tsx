@@ -8,8 +8,10 @@ import { useQueryClient } from "@tanstack/react-query";
 import { stashGuestSessionIfAny, claimGuestDataIfPending } from "@/lib/oauth";
 import { authErrorMessage } from "@/lib/auth-errors";
 import { GoogleButton } from "@/components/auth/GoogleButton";
+import { LegalConsent } from "@/components/legal/LegalParts";
 import { forgetAccount } from "@/lib/account-memory";
 import { Segmented } from "@/components/ui/segmented";
+import { authRedirectUrl } from "@/lib/native-auth";
 
 // UNA sola pantalla de acceso con correo (nov. 2026): «Entrar · Crear cuenta»
 // con un segmentado. Antes eran dos (/login y /signup) casi iguales y el Perfil
@@ -86,7 +88,7 @@ function AccessPage() {
   }
 
   async function signUp() {
-    const emailRedirectTo = `${window.location.origin}/auth/callback`;
+    const emailRedirectTo = authRedirectUrl("/auth/callback");
 
     // Sesión de invitado: se convierte el usuario anónimo en cuenta real
     // (mismo id → conserva favoritos, racha y logros) en vez de crear otro.
@@ -160,7 +162,7 @@ function AccessPage() {
     const { error } = await supabase.auth.resend({
       type: resendType,
       email: pendingEmail,
-      options: { emailRedirectTo: `${window.location.origin}/auth/callback` },
+      options: { emailRedirectTo: authRedirectUrl("/auth/callback") },
     });
     setResending(false);
     if (error) setError(authErrorMessage(error));
@@ -346,6 +348,7 @@ function AccessPage() {
         >
           Seguir sin cuenta
         </button>
+        <LegalConsent className="mt-4" />
       </div>
     </div>
   );

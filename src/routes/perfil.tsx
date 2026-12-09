@@ -1,3 +1,4 @@
+import { publicOrigin, shareText } from "@/lib/native-share";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import {
   Check,
@@ -57,6 +58,7 @@ import { updateDisplayName } from "@/lib/bible.functions";
 import { useBibleVersionsConfig } from "@/hooks/useBibleVersionsConfig";
 import { NotificationSettings } from "@/components/NotificationSettings";
 import { HapticsSetting } from "@/components/HapticsSetting";
+import { useIsNativeApp } from "@/hooks/useIsNativeApp";
 import { VersionDownloadButton, OfflineExtras } from "@/components/OfflineDownloads";
 import { InstallAppEntry } from "@/components/InstallPrompt";
 import { useUnseenAchievements } from "@/hooks/useUnseenAchievements";
@@ -64,6 +66,7 @@ import { ProfileAvatar } from "@/components/ProfileAvatar";
 import { Sheet, SheetClose, SheetGrabber } from "@/components/ui/bottom-sheet";
 import { signInWithGoogle } from "@/lib/oauth";
 import { BodyPortal } from "@/components/ui/body-portal";
+import { LegalConsent } from "@/components/legal/LegalParts";
 import { deleteMyAccount } from "@/lib/account-delete.functions";
 import { Switch } from "@/components/ui/switch";
 import { toast } from "sonner";
@@ -581,6 +584,9 @@ function CustomPalettePicker() {
 /** Avisos: UNA fila que abre recordatorio, aviso de racha y vibración juntos. */
 function AlertsGroup({ float }: { float: string }) {
   const [open, setOpen] = useState(false);
+  // App nativa: aún sin notificaciones (APNs pendiente, docs/PUSH-IOS-APNS.md).
+  // El Web Push no existe en el WebView y su aviso pedía instalar la PWA.
+  const native = useIsNativeApp();
   // «Ver cómo instalar» (dentro de la hoja, sin soporte de push) despliega los
   // pasos en Manantial → Poner en pantalla de inicio: cerrar la hoja, si no
   // los tapaba.
@@ -594,13 +600,17 @@ function AlertsGroup({ float }: { float: string }) {
       <Row
         icon={Bell}
         color={TONE.red}
-        label="Notificaciones y vibración"
-        sub="Versículo del día, aviso de racha y vibración"
+        label={native ? "Vibración" : "Notificaciones y vibración"}
+        sub={
+          native
+            ? "Toques al elegir versículos y acciones"
+            : "Versículo del día, aviso de racha y vibración"
+        }
         onClick={() => setOpen(true)}
       />
       {open && (
         <SettingsSheet title="Avisos" onClose={() => setOpen(false)}>
-          <NotificationSettings />
+          {!native && <NotificationSettings />}
           <HapticsSetting />
         </SettingsSheet>
       )}
@@ -692,12 +702,9 @@ function ManantialGroup({ float }: { float: string }) {
   const close = () => setSheet(null);
 
   async function invite() {
-    const url = window.location.origin;
+    const url = publicOrigin();
     try {
-      if (navigator.share) {
-        await navigator.share({ title: "Manantial", text: SHARE_TEXT, url });
-        return;
-      }
+      if (await shareText({ title: "Manantial", text: SHARE_TEXT, url })) return;
       await navigator.clipboard.writeText(`${SHARE_TEXT} ${url}`);
       toast.success("Enlace copiado", { description: "Pégalo en un mensaje para invitar." });
     } catch {
@@ -858,12 +865,13 @@ function AboutContent() {
         <div className="text-footnote text-muted-foreground space-y-2 leading-relaxed">
           <p>
             Manantial guarda solo lo necesario para acompañar tu lectura: capítulos leídos, racha,
-            subrayados, notas, favoritos y tus ajustes. Sin cuenta, todo queda ligado a este
-            teléfono.
+            subrayados, notas, favoritos y tus ajustes. Sin cuenta, se guarda en nuestro servidor
+            como un invitado anónimo (sin nombre ni correo) al que solo se llega desde este
+            dispositivo; crea tu cuenta para no perderlo si cambias de teléfono.
           </p>
           <p>
-            No vendemos ni compartimos tus datos con terceros. Las preguntas de «Explorar» se envían
-            a un servicio de IA solo con el texto bíblico, nunca con tus datos personales. Las
+            Sin publicidad ni rastreo, y no vendemos tus datos. «Explorar» y «Buscar por idea»
+            envían a un servicio de IA el versículo o lo que buscas, nunca tus datos personales. Las
             traducciones con licencia (NBLA, NVI, NTV…) reciben estadísticas anónimas de lectura,
             como exige su licencia.
           </p>
@@ -871,6 +879,22 @@ function AboutContent() {
             Puedes borrar tu cuenta y todo lo guardado cuando quieras desde «Eliminar cuenta», al
             final del Perfil.
           </p>
+        </div>
+        <div className="mt-3 rounded-2xl ring-1 ring-border bg-card divide-y divide-border/60">
+          <Link
+            to="/privacidad"
+            className="flex items-center justify-between px-4 py-3 text-body-sm font-medium text-foreground"
+          >
+            Política de privacidad
+            <ChevronRight className="size-4 text-muted-foreground/60" />
+          </Link>
+          <Link
+            to="/terminos"
+            className="flex items-center justify-between px-4 py-3 text-body-sm font-medium text-foreground"
+          >
+            Términos de uso
+            <ChevronRight className="size-4 text-muted-foreground/60" />
+          </Link>
         </div>
       </section>
 
@@ -981,7 +1005,7 @@ function SaveProgress({ hasSession }: { hasSession: boolean }) {
       <p className="text-headline font-semibold text-foreground">Guarda tu progreso</p>
       <p className="text-footnote text-muted-foreground mt-1 leading-snug">
         {hasSession
-          ? "Hoy vive solo en este teléfono. Entra o crea tu cuenta en un toque y tu racha, favoritos y notas te seguirán a cualquier teléfono."
+          ? "Hoy solo puedes usarlo en este teléfono. Entra o crea tu cuenta en un toque y tu racha, favoritos y notas te seguirán a cualquier teléfono."
           : "Entra o crea tu cuenta en un toque y tu racha, favoritos y notas te seguirán a cualquier teléfono."}
       </p>
       <button
@@ -1002,6 +1026,7 @@ function SaveProgress({ hasSession }: { hasSession: boolean }) {
       >
         Usar correo y contraseña
       </Link>
+      <LegalConsent className="mt-3" />
       {err && (
         <p className="mt-2 text-caption text-destructive flex items-center gap-1.5">
           <AlertCircle className="size-3 shrink-0" /> {err}

@@ -256,72 +256,85 @@ function withEdgeCacheHeaders(request: Request, response: Response): Response {
   return new Response(response.body, { status: response.status, headers });
 }
 
-const NATIVE_ORIGINS = new Set([
-  "capacitor://localhost",
-  "ionic://localhost",
-  "http://localhost",
-  "https://localhost",
-]);
+// App nativa (Capacitor): la página vive en capacitor://localhost y llama a
+// este servidor (funciones del servidor `/_serverFn/*` y `/api/*`) desde otro
+// origen. Solo esos orígenes reciben CORS (nunca `*`). El cliente de TanStack
+// Start envía `x-tsr-serverFn` (y `accept`/`content-type`), y LEE
+// `x-tss-serialized` / `x-tss-raw` / `content-type` de la respuesta: sin
+// permitirlas y exponerlas, el preflight fallaba y ninguna función respondía.
+const NATIVE_ORIGINS = new Set(["capacitor://localhost", "ionic://localhost"]);
+const NATIVE_ALLOW_HEADERS = "Content-Type, Authorization, Accept, x-tsr-serverFn";
+const NATIVE_EXPOSE_HEADERS = "x-tss-serialized, x-tss-raw, x-tss-framed, Content-Type";
+
+function nativeOrigin(request: Request): string | null {
+  const origin = request.headers.get("origin");
+  return origin && NATIVE_ORIGINS.has(origin) ? origin : null;
+}
 
 function applyNativeCors(request: Request, response: Response): Response {
-  const origin = request.headers.get("origin");
-  if (!origin || !NATIVE_ORIGINS.has(origin)) return response;
+  const origin = nativeOrigin(request);
+  if (!origin) return response;
   const headers = new Headers(response.headers);
   headers.set("Access-Control-Allow-Origin", origin);
   headers.set("Access-Control-Allow-Methods", "GET, POST, OPTIONS");
-  headers.set("Access-Control-Allow-Headers", "Content-Type, Authorization");
-  headers.set("Vary", "Origin");
-  return new Response(response.body, { status: response.status, headers });
+  headers.set("Access-Control-Allow-Headers", NATIVE_ALLOW_HEADERS);
+  headers.set("Access-Control-Expose-Headers", NATIVE_EXPOSE_HEADERS);
+  headers.append("Vary", "Origin");
+  return new Response(response.body, {
+    status: response.status,
+    statusText: response.statusText,
+    headers,
+  });
 }
 
 export default {
   async fetch(request: Request, env: unknown, ctx: unknown) {
     try {
-      const origin = request.headers.get("origin");
-      if (request.method === "OPTIONS" && origin && NATIVE_ORIGINS.has(origin)) {
-        return new Response(null, {
-          status: 204,
-          headers: {
-            "Access-Control-Allow-Origin": origin,
-            "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
-            "Access-Control-Allow-Headers": "Content-Type, Authorization",
-            "Access-Control-Max-Age": "86400",
-          },
-        });
-      }
-
-      const url = new URL(request.url);
-      if (url.pathname === "/api/manifest") return handleManifest();
-      if (url.pathname === "/api/icon") return handleIcon(request);
-      if (url.pathname === "/api/yt-titles") {
-        const { handleYoutubeTitles } = await import("./lib/yt-titles");
-        return applyNativeCors(request, await handleYoutubeTitles(request));
-      }
-      if (url.pathname === "/api/capitulo") {
-        // Antes servía capítulos de API.Bible a Lamad con la licencia de
-        // Manantial. Los términos de API.Bible piden una licencia por app: se
-        // cerró para siempre (Lamad tendrá la suya). No volver a abrirlo.
-        return new Response(JSON.stringify({ error: "retirado" }), {
-          status: 410,
-          headers: { "content-type": "application/json; charset=utf-8" },
-        });
-      }
-      if (url.pathname === "/api/push/send") {
-        // Lazy import: web-push and the daily-verses data only load when the
-        // cron actually hits this endpoint, not on every SSR request.
-        const { handleSendDailyPush } = await import("./lib/push-sender");
-        return handleSendDailyPush(request);
-      }
-
-      const handler = await getServerEntry();
-      const response = await handler.fetch(request, env, ctx);
-      return applyNativeCors(
-        request,
-        withEdgeCacheHeaders(request, await normalizeCatastrophicSsrResponse(response)),
-      );
+      return applyNativeCors(request, await route(request, env, ctx));
     } catch (error) {
       console.error(error);
-      return brandedErrorResponse();
+      return applyNativeCors(request, brandedErrorResponse());
     }
   },
 };
+
+async function route(request: Request, env: unknown, ctx: unknown): Promise<Response> {
+  if (request.method === "OPTIONS" && nativeOrigin(request)) {
+    return new Response(null, {
+      status: 204,
+      headers: { "Access-Control-Max-Age": "86400" },
+    });
+  }
+
+  const url = new URL(request.url);
+  if (url.pathname === "/api/manifest") return handleManifest();
+  if (url.pathname === "/api/icon") return handleIcon(request);
+  if (url.pathname === "/yt-embed") {
+    // Puente de YouTube para la app de iPhone (ver src/lib/yt-embed-page.ts).
+    const { handleYoutubeEmbed } = await import("./lib/yt-embed-page");
+    return handleYoutubeEmbed();
+  }
+  if (url.pathname === "/api/yt-titles") {
+    const { handleYoutubeTitles } = await import("./lib/yt-titles");
+    return handleYoutubeTitles(request);
+  }
+  if (url.pathname === "/api/capitulo") {
+    // Antes servía capítulos de API.Bible a Lamad con la licencia de
+    // Manantial. Los términos de API.Bible piden una licencia por app: se
+    // cerró para siempre (Lamad tendrá la suya). No volver a abrirlo.
+    return new Response(JSON.stringify({ error: "retirado" }), {
+      status: 410,
+      headers: { "content-type": "application/json; charset=utf-8" },
+    });
+  }
+  if (url.pathname === "/api/push/send") {
+    // Lazy import: web-push and the daily-verses data only load when the
+    // cron actually hits this endpoint, not on every SSR request.
+    const { handleSendDailyPush } = await import("./lib/push-sender");
+    return handleSendDailyPush(request);
+  }
+
+  const handler = await getServerEntry();
+  const response = await handler.fetch(request, env, ctx);
+  return withEdgeCacheHeaders(request, await normalizeCatastrophicSsrResponse(response));
+}

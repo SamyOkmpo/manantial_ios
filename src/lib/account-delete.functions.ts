@@ -1,6 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
+import { noInput } from "@/lib/no-input";
 
 /**
  * Perfil → «Eliminar cuenta»: borra DE VERDAD la cuenta de quien llama (antes
@@ -12,6 +13,7 @@ import { supabaseAdmin } from "@/integrations/supabase/client.server";
  */
 export const deleteMyAccount = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
+  .inputValidator(noInput)
   .handler(async ({ context }): Promise<{ ok: true }> => {
     const { userId } = context;
     try {

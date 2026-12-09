@@ -1,3 +1,4 @@
+import { publicOrigin } from "@/lib/native-share";
 import { useState, useRef, useCallback } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { useQuery } from "@tanstack/react-query";
@@ -14,7 +15,10 @@ import {
   Share2,
   ChevronDown,
   Users,
+  Flag,
 } from "lucide-react";
+import { ReportSheet } from "@/components/community/ModerationSheets";
+import { rateLimitMessage } from "@/lib/rate-limit-message";
 import { Segmented } from "@/components/ui/segmented";
 import { ShareStudySheet, type StudyCard } from "@/components/ShareStudySheet";
 import { getVersion, parseReference, type BibleVersionId } from "@/lib/bible";
@@ -94,6 +98,7 @@ export function VerseExploreSheet({
   // lo que ya está en memoria: el análisis cargado y el versículo en la versión
   // que se está leyendo — compartir no hace ninguna llamada de red.
   const [shareCard, setShareCard] = useState<StudyCard | null>(null);
+  const [reporting, setReporting] = useState(false);
   const doExplore = useServerFn(exploreVerse);
 
   const changeFontSize = useCallback((delta: number) => {
@@ -372,7 +377,9 @@ export function VerseExploreSheet({
             <div className="py-12 text-center space-y-2">
               <p className="text-sm text-destructive font-medium">No se pudo generar el análisis</p>
               <p className="text-xs text-muted-foreground">
-                {(query.error as Error)?.message ?? "Error desconocido"}
+                {rateLimitMessage(query.error) ??
+                  (query.error as Error)?.message ??
+                  "Error desconocido"}
               </p>
               <button
                 onClick={() => query.refetch()}
@@ -408,20 +415,39 @@ export function VerseExploreSheet({
           )}
         </div>
 
-        {/* Footer: cached indicator */}
+        {/* Pie: aviso de IA (puede equivocarse) y «Reportar» (App Store). */}
         {query.data && (
-          <div className="px-5 pb-5 pt-2 border-t border-border/40 flex items-center gap-1.5">
-            <BookOpen className="size-3 text-muted-foreground/60" />
-            <span className="text-2xs text-muted-foreground/60">
-              {query.data.cached
-                ? "Análisis guardado en caché"
-                : "Generado con IA · guardado para futuros accesos"}
+          <div className="px-5 pb-5 pt-2 border-t border-border/40 flex items-start gap-2">
+            <BookOpen className="size-3 mt-0.5 shrink-0 text-muted-foreground/60" />
+            <span className="flex-1 text-2xs leading-snug text-muted-foreground/70">
+              Generado con IA: puede contener errores y no sustituye la lectura de la Biblia.
             </span>
+            <button
+              type="button"
+              onClick={() => setReporting(true)}
+              className="shrink-0 -my-1 py-1 flex items-center gap-1 text-2xs font-semibold text-muted-foreground hover:text-destructive"
+            >
+              <Flag className="size-3" strokeWidth={2} /> Reportar respuesta
+            </button>
           </div>
         )}
         {/* Lo que queda fuera de pantalla en la posición mediana. */}
         <div aria-hidden="true" className="shrink-0" style={{ height: docked ? 0 : hidden }} />
       </div>
+
+      {reporting && query.data && (
+        <ReportSheet
+          type="ai_answer"
+          targetId={`${book}.${chapter}.${verse}:${tab}`}
+          snapshot={analysisText(query.data, tab, people ?? [])}
+          context={{
+            reference,
+            version,
+            section: TABS.find((t) => t.id === tab)?.label ?? tab,
+          }}
+          onClose={() => setReporting(false)}
+        />
+      )}
 
       {shareCard && (
         <ShareStudySheet
@@ -431,7 +457,7 @@ export function VerseExploreSheet({
           verseText={verseText}
           reference={reference}
           versionLabel={getVersion(version as BibleVersionId)?.short ?? version.toUpperCase()}
-          link={`${window.location.origin}/biblia/${book}/${chapter}?verse=${verse}`}
+          link={`${publicOrigin()}/biblia/${book}/${chapter}?verse=${verse}`}
         />
       )}
     </div>
@@ -660,4 +686,15 @@ function PersonCard({
       )}
     </div>
   );
+}
+
+/** Texto de la pestaña que se reporta (copia para el admin). */
+function analysisText(a: VerseAnalysis, tab: Tab, people: unknown[]): string {
+  if (tab === "meaning") return a.meaning.slice(0, 4000);
+  if (tab === "keywords")
+    return a.keywords
+      .map((k) => `${k.word} (${k.original}, ${k.strong}): ${k.meaning}`)
+      .join("\n")
+      .slice(0, 4000);
+  return JSON.stringify({ ...a.context, people }).slice(0, 4000);
 }

@@ -1,3 +1,4 @@
+import { publicOrigin } from "@/lib/native-share";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { syncAndToastAchievements } from "@/lib/achievement-toast";
@@ -126,5 +127,5 @@ export function declineWithUndo(act: ReturnType<typeof useFriendAction>, name: s
 
 /** Enlace para que alguien abra mi perfil y me añada. */
 export function profileLink(userId: string): string {
-  return `${window.location.origin}/perfil?amigo=${userId}`;
+  return `${publicOrigin()}/perfil?amigo=${userId}`;
 }

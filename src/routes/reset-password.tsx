@@ -19,6 +19,8 @@ import { useOAuthReturn } from "@/hooks/useOAuthReturn";
 import { authErrorMessage, isRateLimited, rateLimitSeconds } from "@/lib/auth-errors";
 import { isPwaStandalone } from "@/lib/pwa-utils";
 import { GoogleButton } from "@/components/auth/GoogleButton";
+import { AUTH_LINK_EVENT, authRedirectUrl } from "@/lib/native-auth";
+import { useIsNativeApp } from "@/hooks/useIsNativeApp";
 
 // Recuperar la contraseña (dic. 2026). Pasos: pedir el enlace → «Revisa tu
 // correo» → (enlace) nueva contraseña → listo. Si el enlace no sirve se DICE
@@ -71,8 +73,8 @@ function isRecoverySession(accessToken: string | undefined): boolean {
 }
 
 /** Lee el enlace del correo (o su error) de la URL, una sola vez. */
-function readLink() {
-  const url = new URL(window.location.href);
+function readLink(href: string = window.location.href) {
+  const url = new URL(href, window.location.href);
   const hash = new URLSearchParams(url.hash.slice(1));
   const get = (k: string) => url.searchParams.get(k) ?? hash.get(k);
   return {
@@ -111,7 +113,6 @@ function ResetPage() {
   }, [session, stage.kind, navigate]);
 
   useEffect(() => {
-    const link = readLink();
     const clean = () => window.history.replaceState({}, "", "/reset-password");
 
     const {
@@ -122,43 +123,61 @@ function ResetPage() {
       }
     });
 
-    if (link.errorCode) {
-      clean();
-      setStage({ kind: "linkError", reason: linkErrorReason(link.errorCode) });
-    } else if (link.tokenHash) {
-      setStage({ kind: "checking" });
-      void supabase.auth
-        .verifyOtp({ token_hash: link.tokenHash, type: "recovery" })
-        .then(({ error }) => {
-          clean();
-          setStage(error ? { kind: "linkError", reason: "expired" } : { kind: "recovery" });
-        });
-    } else if (link.code) {
-      setStage({ kind: "checking" });
-      void (async () => {
-        // supabase-js canjea el código él solo al arrancar si este navegador
-        // tiene el «code verifier»; getSession espera a que termine.
-        const { data } = await supabase.auth.getSession();
-        if (isRecoverySession(data.session?.access_token)) {
-          clean();
-          setStage({ kind: "recovery" });
-          return;
-        }
-        const { error } = await supabase.auth.exchangeCodeForSession(link.code!);
-        clean();
-        if (stageRef.current.kind !== "checking") return; // ya llegó PASSWORD_RECOVERY
-        setStage(
-          error ? { kind: "linkError", reason: linkErrorReason(error.code) } : { kind: "recovery" },
-        );
-      })();
-    } else if (link.legacyRecovery) {
-      setStage({ kind: "checking" });
-      void supabase.auth.getSession().then(({ data }) => {
-        clean();
-        setStage(data.session ? { kind: "recovery" } : { kind: "linkError", reason: "expired" });
-      });
+    handleLink(readLink());
+
+    // App nativa: el enlace del correo llega por el esquema propio
+    // (NativeAppBridge) quizá con esta página YA abierta (estaba en «Revisa tu
+    // correo»), así que no se vuelve a montar: se avisa con un evento.
+    function onAuthLink(e: Event) {
+      const path = (e as CustomEvent<{ path?: string }>).detail?.path;
+      if (path?.startsWith("/reset-password")) handleLink(readLink(path));
     }
-    return () => subscription.unsubscribe();
+    window.addEventListener(AUTH_LINK_EVENT, onAuthLink);
+
+    function handleLink(link: ReturnType<typeof readLink>) {
+      if (link.errorCode) {
+        clean();
+        setStage({ kind: "linkError", reason: linkErrorReason(link.errorCode) });
+      } else if (link.tokenHash) {
+        setStage({ kind: "checking" });
+        void supabase.auth
+          .verifyOtp({ token_hash: link.tokenHash, type: "recovery" })
+          .then(({ error }) => {
+            clean();
+            setStage(error ? { kind: "linkError", reason: "expired" } : { kind: "recovery" });
+          });
+      } else if (link.code) {
+        setStage({ kind: "checking" });
+        void (async () => {
+          // supabase-js canjea el código él solo al arrancar si este navegador
+          // tiene el «code verifier»; getSession espera a que termine.
+          const { data } = await supabase.auth.getSession();
+          if (isRecoverySession(data.session?.access_token)) {
+            clean();
+            setStage({ kind: "recovery" });
+            return;
+          }
+          const { error } = await supabase.auth.exchangeCodeForSession(link.code!);
+          clean();
+          if (stageRef.current.kind !== "checking") return; // ya llegó PASSWORD_RECOVERY
+          setStage(
+            error
+              ? { kind: "linkError", reason: linkErrorReason(error.code) }
+              : { kind: "recovery" },
+          );
+        })();
+      } else if (link.legacyRecovery) {
+        setStage({ kind: "checking" });
+        void supabase.auth.getSession().then(({ data }) => {
+          clean();
+          setStage(data.session ? { kind: "recovery" } : { kind: "linkError", reason: "expired" });
+        });
+      }
+    }
+    return () => {
+      subscription.unsubscribe();
+      window.removeEventListener(AUTH_LINK_EVENT, onAuthLink);
+    };
   }, []);
 
   function backToRequest() {
@@ -284,7 +303,7 @@ function RequestStep({
     setErr(null);
     setBusy(true);
     const { error } = await supabase.auth.resetPasswordForEmail(clean, {
-      redirectTo: `${window.location.origin}/reset-password`,
+      redirectTo: authRedirectUrl("/reset-password"),
     });
     setBusy(false);
     if (error) setErr(authErrorMessage(error));
@@ -353,7 +372,7 @@ function SentStep({
     setErr(null);
     setBusy(true);
     const { error } = await supabase.auth.resetPasswordForEmail(email, {
-      redirectTo: `${window.location.origin}/reset-password`,
+      redirectTo: authRedirectUrl("/reset-password"),
     });
     setBusy(false);
     if (error) {
@@ -519,6 +538,7 @@ function NewPasswordStep({
 }
 
 function DoneStep({ hasGoogle }: { hasGoogle: boolean }) {
+  const native = useIsNativeApp();
   const navigate = useNavigate();
   const standalone = typeof window !== "undefined" && isPwaStandalone();
   return (
@@ -542,7 +562,7 @@ function DoneStep({ hasGoogle }: { hasGoogle: boolean }) {
         <Droplet className="size-4" strokeWidth={1.8} />
         Ir a Manantial
       </button>
-      {!standalone && (
+      {!standalone && !native && (
         <p className="text-caption text-muted-foreground text-center mt-4 leading-snug">
           ¿Tienes Manantial instalado en la pantalla de inicio? Ábrelo y entra con tu correo y la
           contraseña nueva.
@@ -559,6 +579,7 @@ function LinkErrorStep({
   reason: "expired" | "otherBrowser";
   onRetry: () => void;
 }) {
+  const native = useIsNativeApp();
   return (
     <>
       <div className="flex flex-col items-center mb-6 text-center">
@@ -568,7 +589,9 @@ function LinkErrorStep({
         <h1 className="page-title-sm">Este enlace no funcionó</h1>
         <p className="text-sm text-muted-foreground mt-2 leading-relaxed text-balance">
           {reason === "otherBrowser"
-            ? "Se abrió en un navegador distinto al que lo pidió (pasa a menudo con la app instalada, que abre los enlaces en Safari o Chrome)."
+            ? native
+              ? "Se abrió fuera de la app desde la que lo pediste."
+              : "Se abrió en un navegador distinto al que lo pidió (pasa a menudo con la app instalada, que abre los enlaces en Safari o Chrome)."
             : "Los enlaces solo sirven una vez y caducan al cabo de un rato."}
         </p>
       </div>

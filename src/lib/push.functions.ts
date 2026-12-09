@@ -2,6 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { AVAILABLE_VERSION_IDS, DEFAULT_VERSION } from "@/lib/bible";
+import { noInput } from "@/lib/no-input";
 
 /** Store only versions the app can actually render; anything else falls back. */
 function sanitizeBibleVersion(v: string | undefined): string {
@@ -15,9 +16,11 @@ function sanitizeBibleVersion(v: string | undefined): string {
  * pg_cron from Supabase.
  */
 
-export const getVapidPublicKey = createServerFn({ method: "GET" }).handler(async () => {
-  return { publicKey: process.env.VAPID_PUBLIC_KEY ?? null };
-});
+export const getVapidPublicKey = createServerFn({ method: "GET" })
+  .inputValidator(noInput)
+  .handler(async () => {
+    return { publicKey: process.env.VAPID_PUBLIC_KEY ?? null };
+  });
 
 export const savePushSubscription = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])

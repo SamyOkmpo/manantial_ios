@@ -283,6 +283,9 @@ export async function fetchApiBibleChapter(
   bibleId: string,
   bookOrder: number,
   chapter: number,
+  /** Antes de ir a API.Bible (lo que está en caché no cuenta): si devuelve
+   *  false se sirve la copia guardada aún válida o se llama a `onLimited`. */
+  guard?: { allowUpstream: () => Promise<boolean>; onLimited: () => never },
 ): Promise<Chapter> {
   const bookAbbr = API_BIBLE_BOOK_IDS[bookOrder - 1];
   if (!bookAbbr) throw new Error(`Libro no reconocido: orden ${bookOrder}`);
@@ -302,6 +305,12 @@ export async function fetchApiBibleChapter(
     chapterVersesAreOrdered(cached.chapter)
   ) {
     return cached.chapter;
+  }
+
+  if (guard && !(await guard.allowUpstream())) {
+    if (cached && cached.ageMs < CACHE_MAX_AGE_MS && chapterVersesAreOrdered(cached.chapter))
+      return cached.chapter;
+    guard.onLimited();
   }
 
   const inFlightKey = `${bibleId}:${chapterId}`;

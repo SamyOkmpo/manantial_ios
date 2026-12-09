@@ -1,6 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { noInput } from "@/lib/no-input";
 
 /**
  * Suma segundos de lectura real al contador global del usuario y devuelve el
@@ -22,6 +23,7 @@ export const addReadingTime = createServerFn({ method: "POST" })
 /** Segundos totales de lectura acumulados por el usuario. */
 export const getReadingTime = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
+  .inputValidator(noInput)
   .handler(async ({ context }): Promise<{ totalSeconds: number }> => {
     const { supabase, userId } = context;
     const { data } = await (supabase as any)

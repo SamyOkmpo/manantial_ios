@@ -1,5 +1,4 @@
-import { fetchWithTimeout } from "@/lib/network";
-import { resolveBibleAssetUrl } from "@/lib/native";
+import { fetchBibleAsset } from "@/lib/bible-files";
 import indexJson from "@/data/bibles/index.json";
 
 export type BookMeta = {
@@ -500,11 +499,7 @@ export async function loadBook(version: BibleVersionId, slug: string): Promise<B
   // Con tiempo límite: con cobertura intermitente la petición podía quedarse
   // colgada y el lector cargando sin fin. Si el libro está guardado, el service
   // worker lo sirve al instante (también sin conexión).
-  const res = await fetchWithTimeout(
-    resolveBibleAssetUrl(`/bibles/${dir}/${slug}.json`),
-    undefined,
-    BOOK_TIMEOUT_MS,
-  );
+  const res = await fetchBibleAsset(`/bibles/${dir}/${slug}.json`, undefined, BOOK_TIMEOUT_MS);
   if (!res.ok) throw new Error(`Libro no encontrado: ${slug}`);
   const data = (await res.json()) as BookData;
   cache.set(key, data);

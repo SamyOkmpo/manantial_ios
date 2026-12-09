@@ -16,14 +16,17 @@ import { Route as FavoritosRouteImport } from './routes/favoritos'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as LogrosRouteImport } from './routes/logros'
 import { Route as PerfilRouteImport } from './routes/perfil'
+import { Route as PrivacidadRouteImport } from './routes/privacidad'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as SignupRouteImport } from './routes/signup'
+import { Route as TerminosRouteImport } from './routes/terminos'
 import { Route as AdminIndexRouteImport } from './routes/admin/index'
 import { Route as AdminAnalyticsRouteImport } from './routes/admin/analytics'
 import { Route as AdminAparienciaRouteImport } from './routes/admin/apariencia'
 import { Route as AdminCalendarioRouteImport } from './routes/admin/calendario'
 import { Route as AdminComunidadRouteImport } from './routes/admin/comunidad'
 import { Route as AdminConfiguracionRouteImport } from './routes/admin/configuracion'
+import { Route as AdminDenunciasRouteImport } from './routes/admin/denuncias'
 import { Route as AdminDevocionalesRouteImport } from './routes/admin/devocionales'
 import { Route as AdminMusicaRouteImport } from './routes/admin/musica'
 import { Route as AdminPlanesRouteImport } from './routes/admin/planes'
@@ -75,6 +78,11 @@ const PerfilRoute = PerfilRouteImport.update({
   path: '/perfil',
   getParentRoute: () => rootRouteImport,
 } as any)
+const PrivacidadRoute = PrivacidadRouteImport.update({
+  id: '/privacidad',
+  path: '/privacidad',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ResetPasswordRoute = ResetPasswordRouteImport.update({
   id: '/reset-password',
   path: '/reset-password',
@@ -83,6 +91,11 @@ const ResetPasswordRoute = ResetPasswordRouteImport.update({
 const SignupRoute = SignupRouteImport.update({
   id: '/signup',
   path: '/signup',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const TerminosRoute = TerminosRouteImport.update({
+  id: '/terminos',
+  path: '/terminos',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AdminIndexRoute = AdminIndexRouteImport.update({
@@ -113,6 +126,11 @@ const AdminComunidadRoute = AdminComunidadRouteImport.update({
 const AdminConfiguracionRoute = AdminConfiguracionRouteImport.update({
   id: '/configuracion',
   path: '/configuracion',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminDenunciasRoute = AdminDenunciasRouteImport.update({
+  id: '/denuncias',
+  path: '/denuncias',
   getParentRoute: () => AdminRoute,
 } as any)
 const AdminDevocionalesRoute = AdminDevocionalesRouteImport.update({
@@ -199,13 +217,16 @@ export interface FileRoutesByFullPath {
   '/login': typeof LoginRoute
   '/logros': typeof LogrosRoute
   '/perfil': typeof PerfilRoute
+  '/privacidad': typeof PrivacidadRoute
   '/reset-password': typeof ResetPasswordRoute
   '/signup': typeof SignupRoute
+  '/terminos': typeof TerminosRoute
   '/admin/analytics': typeof AdminAnalyticsRoute
   '/admin/apariencia': typeof AdminAparienciaRoute
   '/admin/calendario': typeof AdminCalendarioRoute
   '/admin/comunidad': typeof AdminComunidadRoute
   '/admin/configuracion': typeof AdminConfiguracionRoute
+  '/admin/denuncias': typeof AdminDenunciasRoute
   '/admin/devocionales': typeof AdminDevocionalesRoute
   '/admin/musica': typeof AdminMusicaRoute
   '/admin/planes': typeof AdminPlanesRoute
@@ -230,13 +251,16 @@ export interface FileRoutesByTo {
   '/login': typeof LoginRoute
   '/logros': typeof LogrosRoute
   '/perfil': typeof PerfilRoute
+  '/privacidad': typeof PrivacidadRoute
   '/reset-password': typeof ResetPasswordRoute
   '/signup': typeof SignupRoute
+  '/terminos': typeof TerminosRoute
   '/admin/analytics': typeof AdminAnalyticsRoute
   '/admin/apariencia': typeof AdminAparienciaRoute
   '/admin/calendario': typeof AdminCalendarioRoute
   '/admin/comunidad': typeof AdminComunidadRoute
   '/admin/configuracion': typeof AdminConfiguracionRoute
+  '/admin/denuncias': typeof AdminDenunciasRoute
   '/admin/devocionales': typeof AdminDevocionalesRoute
   '/admin/musica': typeof AdminMusicaRoute
   '/admin/planes': typeof AdminPlanesRoute
@@ -262,13 +286,16 @@ export interface FileRoutesById {
   '/login': typeof LoginRoute
   '/logros': typeof LogrosRoute
   '/perfil': typeof PerfilRoute
+  '/privacidad': typeof PrivacidadRoute
   '/reset-password': typeof ResetPasswordRoute
   '/signup': typeof SignupRoute
+  '/terminos': typeof TerminosRoute
   '/admin/analytics': typeof AdminAnalyticsRoute
   '/admin/apariencia': typeof AdminAparienciaRoute
   '/admin/calendario': typeof AdminCalendarioRoute
   '/admin/comunidad': typeof AdminComunidadRoute
   '/admin/configuracion': typeof AdminConfiguracionRoute
+  '/admin/denuncias': typeof AdminDenunciasRoute
   '/admin/devocionales': typeof AdminDevocionalesRoute
   '/admin/musica': typeof AdminMusicaRoute
   '/admin/planes': typeof AdminPlanesRoute
@@ -296,13 +323,16 @@ export interface FileRouteTypes {
     | '/login'
     | '/logros'
     | '/perfil'
+    | '/privacidad'
     | '/reset-password'
     | '/signup'
+    | '/terminos'
     | '/admin/analytics'
     | '/admin/apariencia'
     | '/admin/calendario'
     | '/admin/comunidad'
     | '/admin/configuracion'
+    | '/admin/denuncias'
     | '/admin/devocionales'
     | '/admin/musica'
     | '/admin/planes'
@@ -327,13 +357,16 @@ export interface FileRouteTypes {
     | '/login'
     | '/logros'
     | '/perfil'
+    | '/privacidad'
     | '/reset-password'
     | '/signup'
+    | '/terminos'
     | '/admin/analytics'
     | '/admin/apariencia'
     | '/admin/calendario'
     | '/admin/comunidad'
     | '/admin/configuracion'
+    | '/admin/denuncias'
     | '/admin/devocionales'
     | '/admin/musica'
     | '/admin/planes'
@@ -358,13 +391,16 @@ export interface FileRouteTypes {
     | '/login'
     | '/logros'
     | '/perfil'
+    | '/privacidad'
     | '/reset-password'
     | '/signup'
+    | '/terminos'
     | '/admin/analytics'
     | '/admin/apariencia'
     | '/admin/calendario'
     | '/admin/comunidad'
     | '/admin/configuracion'
+    | '/admin/denuncias'
     | '/admin/devocionales'
     | '/admin/musica'
     | '/admin/planes'
@@ -391,8 +427,10 @@ export interface RootRouteChildren {
   LoginRoute: typeof LoginRoute
   LogrosRoute: typeof LogrosRoute
   PerfilRoute: typeof PerfilRoute
+  PrivacidadRoute: typeof PrivacidadRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
   SignupRoute: typeof SignupRoute
+  TerminosRoute: typeof TerminosRoute
   AuthCallbackRoute: typeof AuthCallbackRoute
   BibliaBookRoute: typeof BibliaBookRouteWithChildren
   BibliaBuscarRoute: typeof BibliaBuscarRoute
@@ -452,6 +490,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PerfilRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/privacidad': {
+      id: '/privacidad'
+      path: '/privacidad'
+      fullPath: '/privacidad'
+      preLoaderRoute: typeof PrivacidadRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/reset-password': {
       id: '/reset-password'
       path: '/reset-password'
@@ -464,6 +509,13 @@ declare module '@tanstack/react-router' {
       path: '/signup'
       fullPath: '/signup'
       preLoaderRoute: typeof SignupRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/terminos': {
+      id: '/terminos'
+      path: '/terminos'
+      fullPath: '/terminos'
+      preLoaderRoute: typeof TerminosRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/admin/': {
@@ -506,6 +558,13 @@ declare module '@tanstack/react-router' {
       path: '/configuracion'
       fullPath: '/admin/configuracion'
       preLoaderRoute: typeof AdminConfiguracionRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/denuncias': {
+      id: '/admin/denuncias'
+      path: '/denuncias'
+      fullPath: '/admin/denuncias'
+      preLoaderRoute: typeof AdminDenunciasRouteImport
       parentRoute: typeof AdminRoute
     }
     '/admin/devocionales': {
@@ -622,6 +681,7 @@ interface AdminRouteChildren {
   AdminCalendarioRoute: typeof AdminCalendarioRoute
   AdminComunidadRoute: typeof AdminComunidadRoute
   AdminConfiguracionRoute: typeof AdminConfiguracionRoute
+  AdminDenunciasRoute: typeof AdminDenunciasRoute
   AdminDevocionalesRoute: typeof AdminDevocionalesRoute
   AdminMusicaRoute: typeof AdminMusicaRoute
   AdminPlanesRoute: typeof AdminPlanesRoute
@@ -638,6 +698,7 @@ const AdminRouteChildren: AdminRouteChildren = {
   AdminCalendarioRoute: AdminCalendarioRoute,
   AdminComunidadRoute: AdminComunidadRoute,
   AdminConfiguracionRoute: AdminConfiguracionRoute,
+  AdminDenunciasRoute: AdminDenunciasRoute,
   AdminDevocionalesRoute: AdminDevocionalesRoute,
   AdminMusicaRoute: AdminMusicaRoute,
   AdminPlanesRoute: AdminPlanesRoute,
@@ -672,8 +733,10 @@ const rootRouteChildren: RootRouteChildren = {
   LoginRoute: LoginRoute,
   LogrosRoute: LogrosRoute,
   PerfilRoute: PerfilRoute,
+  PrivacidadRoute: PrivacidadRoute,
   ResetPasswordRoute: ResetPasswordRoute,
   SignupRoute: SignupRoute,
+  TerminosRoute: TerminosRoute,
   AuthCallbackRoute: AuthCallbackRoute,
   BibliaBookRoute: BibliaBookRouteWithChildren,
   BibliaBuscarRoute: BibliaBuscarRoute,

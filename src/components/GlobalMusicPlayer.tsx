@@ -8,7 +8,8 @@ import {
   type MouseEvent as ReactMouseEvent,
 } from "react";
 import { useMusicPlayer, type MusicItem } from "@/components/music-player-context";
-import { resolveApiUrl } from "@/lib/native";
+import { isNativeApp, resolveApiUrl } from "@/lib/native";
+import { bridgedYouTubeApi } from "@/lib/yt-bridge";
 import {
   Play,
   Pause,
@@ -57,6 +58,9 @@ declare global {
 let ytApiPromise: Promise<any> | null = null;
 function loadYouTubeApi(): Promise<any> {
   if (typeof window === "undefined") return Promise.resolve(null);
+  // App de iPhone: el reproductor va en la página puente https (yt-bridge.ts);
+  // directo desde capacitor://localhost YouTube da el error 150/152/153.
+  if (isNativeApp()) return Promise.resolve(bridgedYouTubeApi());
   if (window.YT && window.YT.Player) return Promise.resolve(window.YT);
   if (ytApiPromise) return ytApiPromise;
   ytApiPromise = new Promise((resolve, reject) => {

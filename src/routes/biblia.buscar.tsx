@@ -1,4 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { rateLimitMessage } from "@/lib/rate-limit-message";
 import { useEffect, useRef, useState } from "react";
 import { Search, ChevronRight, BookOpen, Sparkles } from "lucide-react";
 import { useMutation, useQuery } from "@tanstack/react-query";
@@ -303,7 +304,8 @@ function BuscarPage() {
       {isSearching && resultsQ.isError && (
         <div className="flex flex-col items-center justify-center gap-2 px-8 py-16 text-center animate-float-up">
           <p className="text-footnote text-destructive/80">
-            No se pudo buscar en esta versión. Intenta con otra versión o vuelve a intentarlo.
+            {rateLimitMessage(resultsQ.error) ??
+              "No se pudo buscar en esta versión. Intenta con otra versión o vuelve a intentarlo."}
           </p>
         </div>
       )}

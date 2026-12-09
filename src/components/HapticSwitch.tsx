@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { HAPTIC_SWITCH_ID, hapticsEnabled, onHapticsPrefChange } from "@/lib/haptics";
+import { isNativeApp } from "@/lib/native";
 
 /**
  * Interruptor nativo OCULTO para la háptica de iPhone (iOS 26).
@@ -19,14 +20,17 @@ import { HAPTIC_SWITCH_ID, hapticsEnabled, onHapticsPrefChange } from "@/lib/hap
 export function HapticSwitch() {
   const [enabled, setEnabled] = useState(true);
   useEffect(() => {
-    setEnabled(hapticsEnabled());
+    // App nativa: vibra `haptic()` con el motor de iOS (@capacitor/haptics);
+    // si el interruptor también cambiara, el versículo vibraría dos veces.
+    const native = isNativeApp();
+    setEnabled(hapticsEnabled() && !native);
     // El clic sintético que el label manda al interruptor NO debe llegar a
     // nadie más (los detectores de «tocar fuera» cerraban hojas).
     const stop = (e: MouseEvent) => {
       if ((e.target as HTMLElement | null)?.id === HAPTIC_SWITCH_ID) e.stopImmediatePropagation();
     };
     window.addEventListener("click", stop, { capture: true });
-    const off = onHapticsPrefChange(setEnabled);
+    const off = onHapticsPrefChange((on) => setEnabled(on && !native));
     return () => {
       window.removeEventListener("click", stop, { capture: true });
       off();

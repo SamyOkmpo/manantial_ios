@@ -67,11 +67,25 @@ export function useAdminAlerts() {
       return (count as number | null) ?? 0;
     },
   });
+  // Denuncias abiertas (moderación, 20261209120000): hay que revisarlas en < 24 h.
+  const reportsQ = useQuery({
+    queryKey: ["admin-reports-open-count"],
+    staleTime: 60_000,
+    queryFn: async () => {
+      const { count, error } = await db
+        .from("content_reports")
+        .select("id", { count: "exact", head: true })
+        .eq("status", "open");
+      if (error) throw error;
+      return (count as number | null) ?? 0;
+    },
+  });
   const dates = feedbackQ.data ?? [];
   const seenMs = seen ? Date.parse(seen) : 0;
   return {
     feedbackTotal: dates.length,
     feedbackNew: dates.filter((d) => Date.parse(d) > seenMs).length,
     musicDown: musicQ.data ?? 0,
+    reportsOpen: reportsQ.data ?? 0,
   };
 }

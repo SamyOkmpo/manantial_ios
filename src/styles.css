@@ -3628,3 +3628,19 @@ html[data-study-dock] .dock-shift {
   background-color: color-mix(in oklab, var(--primary) 10%, transparent);
   box-shadow: 0 0 0 6px color-mix(in oklab, var(--primary) 10%, transparent);
 }
+
+/* ── App nativa (Capacitor, dic. 2026): `html[data-native]` lo pone
+   native-ui.ts SOLO dentro de la app iOS. Sin el resaltado gris de WebKit al
+   tocar y sin la lupa/menú de «copiar» al mantener pulsado un CONTROL (como en
+   una app). El texto que se lee (versículos —que son <label>—, notas,
+   devocional) sigue seleccionable: por eso NO se toca `label` ni el texto
+   suelto. El rebote del desplazamiento se deja (se probó quitarlo: rara). */
+html[data-native] {
+  -webkit-tap-highlight-color: transparent;
+  -webkit-text-size-adjust: 100%;
+}
+html[data-native] :is(button, [role="button"], [role="tab"], nav, a, img, svg) {
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+}

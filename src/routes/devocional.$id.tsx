@@ -1,3 +1,4 @@
+import { publicUrl, shareText } from "@/lib/native-share";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
@@ -177,10 +178,11 @@ function DevotionalPage() {
       : d.scripture_ref;
     const text = quote ? `${d.title}\n\n${quote}` : d.title;
     try {
-      if (navigator.share) {
-        await navigator.share({ title: d.title, text, url: window.location.href });
-      } else {
-        await navigator.clipboard.writeText(`${text}\n${window.location.href}`);
+      // En la app nativa la página es capacitor://localhost/…: se comparte el
+      // enlace público.
+      const url = publicUrl();
+      if (!(await shareText({ title: d.title, text, url }))) {
+        await navigator.clipboard.writeText(`${text}\n${url}`);
         toast.success("Copiado al portapapeles");
       }
     } catch {

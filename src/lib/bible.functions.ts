@@ -14,6 +14,18 @@ import {
   readSearchCache,
   writeSearchCache,
 } from "@/lib/apibible-server";
+import { clientIp, rateLimited, withinLimit } from "@/lib/rate-limit.server";
+import { noInput } from "@/lib/no-input";
+
+// Límites por IP a lo que de verdad va a API.Bible (lo que sale de caché —la
+// del CDN o la de Supabase— no cuenta). Generosos: una iglesia entera en la
+// misma wifi comparte IP. Ver rate-limit.server.ts.
+const TEN_MIN = 10 * 60;
+const LIMIT_CHAPTERS = 60; // capítulos nuevos de API.Bible por IP cada 10 min
+const LIMIT_SEARCHES = 30; // búsquedas nuevas en API.Bible por IP cada 10 min
+const LIMIT_LISTS = 20; // listas de versiones por IP y hora
+const BUSY_MESSAGE =
+  "Se han hecho muchas consultas desde tu conexión en poco tiempo. Espera unos minutos e inténtalo de nuevo.";
 
 // ─── API.Bible ────────────────────────────────────────────────────────────────
 
@@ -28,11 +40,23 @@ const BIBLE_LIST_TTL_MS = 24 * 60 * 60 * 1000;
 const bibleListCache = new Map<string, { data: ApiBibleEntry[]; fetchedAt: number }>();
 
 export const listApiBibles = createServerFn({ method: "GET" })
-  .inputValidator((d) => z.object({ language: z.string().default("spa") }).parse(d ?? {}))
+  .inputValidator((d) =>
+    z
+      .object({
+        language: z
+          .string()
+          .regex(/^[a-z]{3}$/)
+          .default("spa"),
+      })
+      .parse(d ?? {}),
+  )
   .handler(async ({ data }): Promise<ApiBibleEntry[]> => {
     const cached = bibleListCache.get(data.language);
     if (cached && Date.now() - cached.fetchedAt < BIBLE_LIST_TTL_MS) return cached.data;
 
+    if (!(await withinLimit("apibible-list", clientIp(), 60 * 60, LIMIT_LISTS))) {
+      rateLimited(BUSY_MESSAGE);
+    }
     const key = process.env.BIBLE_API_KEY;
     if (!key) throw new Error("BIBLE_API_KEY no configurada");
     void logApiBibleUsage("list", "-", data.language);
@@ -50,7 +74,7 @@ export const fetchApiChapter = createServerFn({ method: "GET" })
   .inputValidator((d) =>
     z
       .object({
-        bibleId: z.string().min(1),
+        bibleId: z.string().min(1).max(64),
         bookOrder: z.number().int().min(1).max(66),
         chapter: z.number().int().min(1).max(200),
       })
@@ -65,7 +89,10 @@ export const fetchApiChapter = createServerFn({ method: "GET" })
     if (!(await isVersionEnabled(meta.id))) {
       throw new Error(`Versión deshabilitada por el administrador: ${meta.id}`);
     }
-    return fetchApiBibleChapter(data.bibleId, data.bookOrder, data.chapter);
+    return fetchApiBibleChapter(data.bibleId, data.bookOrder, data.chapter, {
+      allowUpstream: () => withinLimit("apibible-chapter", clientIp(), TEN_MIN, LIMIT_CHAPTERS),
+      onLimited: () => rateLimited(BUSY_MESSAGE),
+    });
   });
 
 // ─── Búsqueda de versículos ────────────────────────────────────────────────────
@@ -168,6 +195,10 @@ async function searchApiBibleVersion(
   const queryKey = query.trim().toLowerCase();
   const cached = await readSearchCache<VerseSearchResult[]>(apiBibleId, queryKey);
   if (cached) return cached;
+
+  if (!(await withinLimit("apibible-search", clientIp(), TEN_MIN, LIMIT_SEARCHES))) {
+    rateLimited(BUSY_MESSAGE);
+  }
 
   const key = process.env.BIBLE_API_KEY;
   if (!key) throw new Error("BIBLE_API_KEY no configurada en variables de entorno");
@@ -378,6 +409,7 @@ export const setDailyGoal = createServerFn({ method: "POST" })
 
 export const getStreak = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
+  .inputValidator(noInput)
   .handler(async ({ context }) => {
     const { supabase, userId } = context;
     const { data: streak } = await supabase
@@ -689,6 +721,7 @@ export const updateDisplayName = createServerFn({ method: "POST" })
 
 export const listFavorites = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
+  .inputValidator(noInput)
   .handler(async ({ context }) => {
     const { supabase, userId } = context;
     // Filtro explícito por usuario: los admins tienen SELECT global sobre
@@ -988,6 +1021,7 @@ export const saveFreeNote = createServerFn({ method: "POST" })
 
 export const listAllNotes = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
+  .inputValidator(noInput)
   .handler(async ({ context }) => {
     const { supabase, userId } = context;
     const { data: rows, error } = await supabase
@@ -1087,6 +1121,7 @@ export const setHighlight = createServerFn({ method: "POST" })
 
 export const listCustomColors = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
+  .inputValidator(noInput)
   .handler(async ({ context }) => {
     const { supabase, userId } = context;
     const { data } = await (supabase as any)
@@ -1146,6 +1181,7 @@ export type FavoritedDevotional = {
 
 export const listFavoritedDevotionals = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
+  .inputValidator(noInput)
   .handler(async ({ context }) => {
     const { supabase, userId } = context;
     const { data } = await (supabase as any)
