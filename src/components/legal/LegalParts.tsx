@@ -10,7 +10,7 @@ import { PageHeader } from "@/components/PageParts";
  */
 export const LEGAL = {
   /** Persona o entidad responsable de la app y de los datos. */
-  owner: "[COMPLETAR: nombre del responsable]",
+  owner: "Samokai",
   /** Correo donde se atienden dudas, denuncias y solicitudes de datos. */
   email: "samoka3009@gmail.com",
   /** País cuya ley rige los términos y donde reside el responsable. */
